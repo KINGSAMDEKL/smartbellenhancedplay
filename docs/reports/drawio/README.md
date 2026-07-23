@@ -21,8 +21,22 @@ colour palette.
 | 11_dfd_level0.drawio | Data flow diagram — Level 0 (context) |
 | 12_dfd_level1.drawio | Data flow diagram — Level 1 |
 | 13_agent_two_phase.drawio | Agent two-phase tool-calling loop |
+| 14_use_case.drawio | Use-case diagram (actors: teacher, admin, system admin, scheduler) |
+| 15_erd.drawio | Entity-relationship diagram of the data model |
+| 16_database_schema.drawio | Layered database schema (24 tables by domain) |
+| 17_sequence_diagram.drawio | Sequence diagram (bell trigger / emergency flow) |
+| 18_hardware_wiring.drawio | Point-to-point hardware wiring (every pin to the Pi GPIO header) |
+| 19_chart_display_tradeoff.drawio | Display interface trade-off analysis (grouped bars) |
+| 20_chart_audio_tradeoff.drawio | Audio output trade-off analysis (grouped bars) |
+| 21_chart_llm_matrix.drawio | LLM selection decision matrix (RdYlGn heatmap) |
+| 22_chart_gantt.drawio | Implementation phase Gantt chart |
+| 23_chart_memory_budget.drawio | Runtime memory budget on the 8 GB Pi 5 (stacked bar) |
+| 24_chart_functional_tests.drawio | Functional acceptance tests per subsystem (all PASS) |
+| 25_chart_test_execution.drawio | Test-suite execution results (269/273, 54/54, 323/327) |
+| 26_chart_performance_log.drawio | Measured vs required latency, log scale (grouped bars) |
+| 27_chart_tone_envelopes.drawio | Schematic ADSR amplitude envelopes of the bell tones |
 
-Additional figures (use-case, ERD, database-schema layering, sequence diagram,
-point-to-point hardware wiring, and the trade-off / results charts) are provided as
-generated PNGs alongside this folder and their draw.io XML is available in the project
-chat history; they can be exported here on request.
+All 27 figures are now archived here as editable draw.io sources. Open any file at
+[app.diagrams.net](https://app.diagrams.net) (File &rarr; Open) or with the draw.io
+desktop app / VS Code extension. Charts are drawn as scaled vector shapes (draw.io has no
+native chart primitives), so every bar, axis and label can be edited directly.

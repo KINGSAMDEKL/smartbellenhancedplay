@@ -1,0 +1,31 @@
+<mxfile host="app.diagrams.net">
+  <diagram name="Gantt" id="gantt">
+<mxGraphModel dx="900" dy="600" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="720" pageHeight="420" math="0" shadow="0">
+  <root>
+    <mxCell id="0" /><mxCell id="1" parent="0" />
+    <mxCell id="t" value="SmartBell implementation phases across the project timeline" style="text;html=1;strokeColor=none;fillColor=none;align=center;fontFamily=Times New Roman;fontSize=13;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="40" y="8" width="640" height="22" as="geometry" /></mxCell>
+    <mxCell id="gA" style="html=1;endArrow=none;strokeColor=#333333;strokeWidth=1.5;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="120" y="45" as="sourcePoint" /><mxPoint x="120" y="330" as="targetPoint" /></mxGeometry></mxCell>
+    <mxCell id="gX" style="html=1;endArrow=none;strokeColor=#333333;strokeWidth=1.5;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="120" y="330" as="sourcePoint" /><mxPoint x="615" y="330" as="targetPoint" /></mxGeometry></mxCell>
+    <mxCell id="p1" value="Phase 1  Backend + Database" style="rounded=0;html=1;fillColor=#4E9A45;strokeColor=#3A7233;fontColor=#FFFFFF;fontFamily=Times New Roman;fontSize=10;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="120" y="58" width="135" height="28" as="geometry" /></mxCell>
+    <mxCell id="p2" value="Phase 2  Agentic LLM (23 tools)" style="rounded=0;html=1;fillColor=#4E9A45;strokeColor=#3A7233;fontColor=#FFFFFF;fontFamily=Times New Roman;fontSize=10;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="210" y="103" width="135" height="28" as="geometry" /></mxCell>
+    <mxCell id="p3" value="Phase 3  Connectivity" style="rounded=0;html=1;fillColor=#4E9A45;strokeColor=#3A7233;fontColor=#FFFFFF;fontFamily=Times New Roman;fontSize=10;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="300" y="148" width="90" height="28" as="geometry" /></mxCell>
+    <mxCell id="p4" value="Phase 4  SPI Display Client" style="rounded=0;html=1;fillColor=#2E75D4;strokeColor=#1F52A0;fontColor=#FFFFFF;fontFamily=Times New Roman;fontSize=10;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="390" y="193" width="90" height="28" as="geometry" /></mxCell>
+    <mxCell id="p5" value="Phase 5  I2S Bell Subsystem" style="rounded=0;html=1;fillColor=#2E75D4;strokeColor=#1F52A0;fontColor=#FFFFFF;fontFamily=Times New Roman;fontSize=10;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="435" y="238" width="90" height="28" as="geometry" /></mxCell>
+    <mxCell id="p6" value="Phase 6  System Integration" style="rounded=0;html=1;fillColor=#E8843C;strokeColor=#C4661F;fontColor=#FFFFFF;fontFamily=Times New Roman;fontSize=10;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="480" y="283" width="135" height="28" as="geometry" /></mxCell>
+    <mxCell id="w0" value="0" style="text;html=1;strokeColor=none;fillColor=none;align=center;fontFamily=Times New Roman;fontSize=9;" vertex="1" parent="1"><mxGeometry x="110" y="333" width="20" height="14" as="geometry" /></mxCell>
+    <mxCell id="w2" value="2" style="text;html=1;strokeColor=none;fillColor=none;align=center;fontFamily=Times New Roman;fontSize=9;" vertex="1" parent="1"><mxGeometry x="200" y="333" width="20" height="14" as="geometry" /></mxCell>
+    <mxCell id="w4" value="4" style="text;html=1;strokeColor=none;fillColor=none;align=center;fontFamily=Times New Roman;fontSize=9;" vertex="1" parent="1"><mxGeometry x="290" y="333" width="20" height="14" as="geometry" /></mxCell>
+    <mxCell id="w6" value="6" style="text;html=1;strokeColor=none;fillColor=none;align=center;fontFamily=Times New Roman;fontSize=9;" vertex="1" parent="1"><mxGeometry x="380" y="333" width="20" height="14" as="geometry" /></mxCell>
+    <mxCell id="w8" value="8" style="text;html=1;strokeColor=none;fillColor=none;align=center;fontFamily=Times New Roman;fontSize=9;" vertex="1" parent="1"><mxGeometry x="470" y="333" width="20" height="14" as="geometry" /></mxCell>
+    <mxCell id="w10" value="10" style="text;html=1;strokeColor=none;fillColor=none;align=center;fontFamily=Times New Roman;fontSize=9;" vertex="1" parent="1"><mxGeometry x="560" y="333" width="20" height="14" as="geometry" /></mxCell>
+    <mxCell id="xt" value="Project week" style="text;html=1;strokeColor=none;fillColor=none;align=center;fontFamily=Times New Roman;fontSize=10;" vertex="1" parent="1"><mxGeometry x="310" y="352" width="120" height="16" as="geometry" /></mxCell>
+    <mxCell id="l1b" value="" style="rounded=0;html=1;fillColor=#4E9A45;strokeColor=#3A7233;" vertex="1" parent="1"><mxGeometry x="470" y="55" width="14" height="14" as="geometry" /></mxCell>
+    <mxCell id="l1t" value="Software (complete)" style="text;html=1;strokeColor=none;fillColor=none;align=left;fontFamily=Times New Roman;fontSize=9;" vertex="1" parent="1"><mxGeometry x="488" y="54" width="130" height="16" as="geometry" /></mxCell>
+    <mxCell id="l2b" value="" style="rounded=0;html=1;fillColor=#2E75D4;strokeColor=#1F52A0;" vertex="1" parent="1"><mxGeometry x="470" y="73" width="14" height="14" as="geometry" /></mxCell>
+    <mxCell id="l2t" value="Hardware integration" style="text;html=1;strokeColor=none;fillColor=none;align=left;fontFamily=Times New Roman;fontSize=9;" vertex="1" parent="1"><mxGeometry x="488" y="72" width="130" height="16" as="geometry" /></mxCell>
+    <mxCell id="l3b" value="" style="rounded=0;html=1;fillColor=#E8843C;strokeColor=#C4661F;" vertex="1" parent="1"><mxGeometry x="470" y="91" width="14" height="14" as="geometry" /></mxCell>
+    <mxCell id="l3t" value="Integration &amp; testing" style="text;html=1;strokeColor=none;fillColor=none;align=left;fontFamily=Times New Roman;fontSize=9;" vertex="1" parent="1"><mxGeometry x="488" y="90" width="130" height="16" as="geometry" /></mxCell>
+  </root>
+</mxGraphModel>
+  </diagram>
+</mxfile>
