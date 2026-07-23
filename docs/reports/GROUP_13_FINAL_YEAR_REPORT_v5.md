@@ -193,12 +193,17 @@ The results show that the system fires bells on time, enforces role-based access
 | Figure 14 | Implementation phases across the project timeline | — |
 | Figure 15 | LLM architecture decision matrix across five criteria | — |
 | Figure 16 | Sequence diagram of a conversational schedule-change command | — |
-| Figure 17 | Login / authentication page (screenshot placeholder) | — |
-| Figure 18 | Chat interface showing a request and the assistant's reply | — |
-| Figure 19 | Administrator console (screenshot placeholder) | — |
-| Figure 20 | Settings page (screenshot placeholder) | — |
-| Figure 21 | Public class display / kiosk view (screenshot placeholder) | — |
-| Figure 22 | Bell-monitor page (screenshot placeholder) | — |
+| Figure 17 | Login / authentication page | — |
+| Figure 18 | Chat interface with sidebar and conversation | — |
+| Figure 18a | Assistant reply with a rendered table | — |
+| Figure 19 | Administrator console — user management | — |
+| Figure 19a | Administrator console — system overview | — |
+| Figure 19b | Administrator console — timetable editor | — |
+| Figure 19c | Administrator console — bell schedule | — |
+| Figure 19d | Administrator console — LLM and connectivity router | — |
+| Figure 20 | Settings page | — |
+| Figure 21 | Public class display / kiosk view | — |
+| Figure 22 | Bell-monitor page (screenshot to be captured) | — |
 | Figure 23 | Display-interface trade-off analysis (bar chart) | — |
 | Figure 24 | Audio-output method trade-off analysis (bar chart) | — |
 | Figure 25 | Tone envelopes of the five bell ring patterns | — |
@@ -209,10 +214,13 @@ The results show that the system fires bells on time, enforces role-based access
 | Figure 30 | Iterative development process model | — |
 | Figure 31 | Data flow diagram (Level 0 context diagram) | — |
 | Figure 32 | Data flow diagram (Level 1) | — |
-| Figure 33 | Assembled hardware prototype — top view (photo placeholder) | — |
-| Figure 34 | Assembled hardware prototype — wiring detail (photo placeholder) | — |
-| Figure 35 | Assembled hardware prototype — display running (photo placeholder) | — |
-| Figure 36 | Assembled hardware prototype — bell and speaker (photo placeholder) | — |
+| Figure 33 | Assembled hardware prototype — top view | — |
+| Figure 33a | Raspberry Pi 5 with active cooler | — |
+| Figure 34 | Perfboard wiring detail | — |
+| Figure 34a | Amplifier section close-up | — |
+| Figure 35 | ILI9341 display module — front | — |
+| Figure 35a | ILI9341 display module — back | — |
+| Figure 36 | Bell speaker and emergency panic button | — |
 
 ---
 
@@ -1662,120 +1670,69 @@ The web frontend is a React 18 single-page application (SPA) built with TypeScri
 
 **5.2.7 Frontend screens**
 
-The following figures show the principal screens of the web frontend. Each figure is a **placeholder** that must be replaced with the actual screenshot of the running system before final submission. The caption states what the screenshot must show.
+The following figures show the principal screens of the web frontend, captured from the running system. Only the bell-monitor screen (Figure 22) is still to be captured before final submission; its placeholder gives the steps.
+
+![Login / authentication page](fig17_login.png)
+
+*Figure 17: Login / authentication page. The sign-in screen at `/app/login` with the SmartBell logo, email/username and password fields, and the "authorized staff only" notice.*
+
+![Chat interface with sidebar and conversation](fig18_chat_interface.png)
+
+*Figure 18: Chat interface. The main conversational screen showing the sidebar (Chat, Bell Monitor, Admin, Settings and conversation history), a live conversation with the assistant, and the message input box. The reply includes a rendered school-status block produced by a tool call.*
+
+![Chat reply with a rendered table](fig18a_chat_table.png)
+
+*Figure 18a: Assistant reply with a rendered table. A teacher (Mr Mussa Ally) asks "What is going on in the school now?" and the assistant returns a formatted Detail/Status table followed by a plain-language summary, demonstrating fit-for-question formatting (FR-7).*
+
+![Administrator console - user management](fig19_admin_users.png)
+
+*Figure 19: Administrator console — user management. The Users tab lists every staff account with its role (academic master, class teacher, head master, system admin, teacher), assigned period count, last-login time, and active toggle. The role selector enforces the five-level RBAC ladder.*
+
+![Administrator console - system overview](fig19a_admin_overview.png)
+
+*Figure 19a: Administrator console — system overview. Live health metrics (CPU, memory, disk), counts of users, classes, conversations, and online devices, and the state of the backend, database, LLM router, and scheduler services.*
+
+![Administrator console - timetable editor](fig19b_admin_timetable.png)
+
+*Figure 19b: Administrator console — timetable editor. The weekly grid for Form 1A showing periods P1-P9 across Monday to Friday, with the subject and teacher for each slot. Empty slots can be filled with the "add" control.*
+
+![Administrator console - bell schedule](fig19c_admin_bells.png)
+
+*Figure 19c: Administrator console — bell schedule. The daily bell skeleton listing each slot's label, start and end time, kind (assembly, lesson, short break, lunch, end of day), and the ring pattern (melody, single, double, long) mapped to it.*
+
+![Administrator console - LLM and connectivity router](fig19d_admin_llm.png)
+
+*Figure 19d: Administrator console — LLM and connectivity router. The router reports mode "Online", the active model, and the provider status (6/6 providers online), with the model-selection controls and the list of configured providers below. This screen demonstrates the online/offline routing described in Section 4.10.2.*
+
+![Settings page](fig20_settings.png)
+
+*Figure 20: Settings page. The user settings screen with tabs for Profile, Appearance, Chat & Voice, Notifications, and Security. The Profile tab shows the editable name, title, email, and phone fields.*
+
+![Public class display (kiosk view)](fig21_class_display.png)
+
+*Figure 21: Public class display (kiosk view) for Form 1A. The screen shows the "NOW" block (current period), the "NEXT" block, a large live clock with a "live" connection indicator, and the full day's schedule with each slot's time, subject, and teacher. This is the browser kiosk that mirrors the physical ILI9341 panel.*
 
 ```
 ╔══════════════════════════════════════════════════════════════════════╗
 ║                                                                      ║
-║                     [SCREENSHOT PLACEHOLDER]                         ║
+║              [SCREENSHOT PLACEHOLDER - STILL TO CAPTURE]             ║
 ║                                                                      ║
-║  REPLACE WITH: Screenshot of the login page showing:                 ║
-║  - The SmartBell logo                                                ║
-║  - Username and password fields                                      ║
-║  - The "Sign In" button                                              ║
-║  - The dark-themed background                                        ║
-║                                                                      ║
-║  HOW TO CAPTURE: Open http://localhost:8000/app in a browser.        ║
-║  The login page is the default view when not authenticated.          ║
-║                                                                      ║
-╚══════════════════════════════════════════════════════════════════════╝
-```
-
-*Figure 17: Login / authentication page.*
-
-```
-╔══════════════════════════════════════════════════════════════════════╗
-║                                                                      ║
-║                     [SCREENSHOT PLACEHOLDER]                         ║
-║                                                                      ║
-║  REPLACE WITH: Screenshot of the chat interface showing:             ║
-║  - A user message asking "What are my periods today?"                ║
-║  - The assistant's reply with a rendered timetable table             ║
-║  - The message input box at the bottom                               ║
-║  - The sidebar with conversation history                             ║
-║                                                                      ║
-║  HOW TO CAPTURE: Log in as a teacher, type "What are my periods      ║
-║  today?" and wait for the response. Take a full-page screenshot.     ║
-║                                                                      ║
-╚══════════════════════════════════════════════════════════════════════╝
-```
-
-*Figure 18: Chat interface showing a timetable query and the assistant's response.*
-
-```
-╔══════════════════════════════════════════════════════════════════════╗
-║                                                                      ║
-║                     [SCREENSHOT PLACEHOLDER]                         ║
-║                                                                      ║
-║  REPLACE WITH: Screenshot of the administrator console showing:      ║
-║  - The admin navigation tabs (Users, Timetable, Bell, Devices, etc.) ║
-║  - A table of registered users with their roles                      ║
-║  - The "Add User" button                                             ║
-║                                                                      ║
-║  HOW TO CAPTURE: Log in as admin, navigate to Admin panel.           ║
-║  Show the Users tab. Take a full-page screenshot.                    ║
-║                                                                      ║
-╚══════════════════════════════════════════════════════════════════════╝
-```
-
-*Figure 19: Administrator console — user management view.*
-
-```
-╔══════════════════════════════════════════════════════════════════════╗
-║                                                                      ║
-║                     [SCREENSHOT PLACEHOLDER]                         ║
-║                                                                      ║
-║  REPLACE WITH: Screenshot of the Settings page showing:              ║
-║  - Theme selector (dark/light/OLED)                                  ║
-║  - Font size control                                                 ║
-║  - Voice input toggle                                                ║
-║  - Speak replies toggle                                              ║
-║  - Sound alerts toggle                                               ║
-║                                                                      ║
-║  HOW TO CAPTURE: Log in, click the settings icon. Take screenshot.   ║
-║                                                                      ║
-╚══════════════════════════════════════════════════════════════════════╝
-```
-
-*Figure 20: Settings page with theme and voice options.*
-
-```
-╔══════════════════════════════════════════════════════════════════════╗
-║                                                                      ║
-║                     [SCREENSHOT PLACEHOLDER]                         ║
-║                                                                      ║
-║  REPLACE WITH: Screenshot of the public class display (kiosk) page   ║
-║  showing:                                                            ║
-║  - The "NOW" block with current period, subject, and teacher         ║
-║  - A countdown timer with progress bar                               ║
-║  - The "UP NEXT" event                                               ║
-║  - The connection status in the footer                               ║
-║                                                                      ║
-║  HOW TO CAPTURE: Open http://localhost:8000/app/display/Form%201A    ║
-║  Take a full-page screenshot.                                        ║
-║                                                                      ║
-╚══════════════════════════════════════════════════════════════════════╝
-```
-
-*Figure 21: Public class display (kiosk view) showing the current period, countdown, and next event.*
-
-```
-╔══════════════════════════════════════════════════════════════════════╗
-║                                                                      ║
-║                     [SCREENSHOT PLACEHOLDER]                         ║
+║  This is the only UI screen not yet supplied. Capture it before      ║
+║  final submission.                                                   ║
 ║                                                                      ║
 ║  REPLACE WITH: Screenshot of the bell-monitor page showing:          ║
 ║  - The bell status (idle or ringing)                                 ║
 ║  - A log of recent ring events with timestamps and patterns          ║
 ║  - The "Ring Now" manual button                                      ║
 ║                                                                      ║
-║  HOW TO CAPTURE: Open http://localhost:8000/app/bell-monitor         ║
-║  Take a full-page screenshot.                                        ║
+║  HOW TO CAPTURE: Log in, open the "Bell Monitor" item in the         ║
+║  sidebar (visible in Figure 18). Take a full-page screenshot and     ║
+║  save it as fig22_bell_monitor.png in this folder.                   ║
 ║                                                                      ║
 ╚══════════════════════════════════════════════════════════════════════╝
 ```
 
-*Figure 22: Bell-monitor page showing ring event history.*
+*Figure 22: Bell-monitor page showing ring event history. (Screenshot to be captured — see note above.)*
 
 
 **5.2.8 Software testing**
@@ -1876,79 +1833,35 @@ Assembly was done on an FR4 perfboard with point-to-point soldering. Before firs
 
 **5.3.5 Assembled hardware prototype**
 
-The following figures are **placeholders** for photographs of the assembled hardware. Replace each placeholder with the actual photograph before final submission.
+The following figures are photographs of the assembled hardware prototype.
 
-```
-╔══════════════════════════════════════════════════════════════════════╗
-║                                                                      ║
-║                     [PHOTO PLACEHOLDER]                              ║
-║                                                                      ║
-║  REPLACE WITH: Top-view photograph of the assembled prototype        ║
-║  showing:                                                            ║
-║  - The Raspberry Pi 5 with active cooler                             ║
-║  - The perfboard with soldered components                            ║
-║  - The ILI9341 display connected via ribbon cable / wires            ║
-║  - The MAX98357A amplifier breakout                                  ║
-║  - The speaker                                                       ║
-║  - The RGB LED and panic button                                      ║
-║  - Clear view of all wiring connections                              ║
-║                                                                      ║
-║  PHOTO REQUIREMENTS:                                                 ║
-║  - Well-lit, focused, plain background                               ║
-║  - Resolution at least 1200 x 800 pixels                            ║
-║  - No clutter in the background                                      ║
-║                                                                      ║
-╚══════════════════════════════════════════════════════════════════════╝
-```
+![Assembled hardware prototype - top view](fig33_prototype_full.jpeg)
 
-*Figure 33: Assembled hardware prototype — top view showing all components and connections.*
+*Figure 33: Assembled hardware prototype — top view. The perfboard carries the 2.8-inch ILI9341 display, the MAX98357A amplifier, and the GPIO extension board, connected by a ribbon cable to the Raspberry Pi 5 (in the red case with its active cooler). The speaker is wired to the amplifier output on the left.*
 
-```
-╔══════════════════════════════════════════════════════════════════════╗
-║                                                                      ║
-║                     [PHOTO PLACEHOLDER]                              ║
-║                                                                      ║
-║  REPLACE WITH: Close-up photograph of the perfboard wiring showing:  ║
-║  - Solder joints clearly visible                                     ║
-║  - Resistors and capacitors identifiable                             ║
-║  - Wire routing visible                                              ║
-║  - Labels or colour coding of wires if present                       ║
-║                                                                      ║
-╚══════════════════════════════════════════════════════════════════════╝
-```
+![Raspberry Pi 5 with active cooler](fig36b_pi5_cooler.jpeg)
 
-*Figure 34: Assembled hardware prototype — perfboard wiring detail.*
+*Figure 33a: The Raspberry Pi 5 (8 GB) compute unit with the official active cooler (heatsink and fan) and the GPIO ribbon cable attached.*
 
-```
-╔══════════════════════════════════════════════════════════════════════╗
-║                                                                      ║
-║                     [PHOTO PLACEHOLDER]                              ║
-║                                                                      ║
-║  REPLACE WITH: Photograph of the display running and showing live    ║
-║  class status:                                                       ║
-║  - The ILI9341 panel powered on                                      ║
-║  - Showing the current period, subject, teacher, countdown           ║
-║  - The "NOW" and "UP NEXT" sections visible on screen                ║
-║                                                                      ║
-╚══════════════════════════════════════════════════════════════════════╝
-```
+![Perfboard wiring detail](fig34_perfboard_wiring.jpeg)
 
-*Figure 35: Assembled hardware prototype — ILI9341 display running with live class status.*
+*Figure 34: Perfboard wiring detail. The MAX98357A amplifier and the ILI9341 display mounted on the perfboard, with the GPIO extension board, power buses (red/yellow header strips), signal wires, and current-limiting resistors visible.*
 
-```
-╔══════════════════════════════════════════════════════════════════════╗
-║                                                                      ║
-║                     [PHOTO PLACEHOLDER]                              ║
-║                                                                      ║
-║  REPLACE WITH: Photograph showing the bell/speaker subsystem:        ║
-║  - The MAX98357A amplifier breakout clearly visible                  ║
-║  - The speaker connected                                             ║
-║  - I2S wires connecting to the Pi GPIO header                        ║
-║                                                                      ║
-╚══════════════════════════════════════════════════════════════════════╝
-```
+![Amplifier section close-up](fig36_amplifier.jpeg)
 
-*Figure 36: Assembled hardware prototype — bell amplifier and speaker.*
+*Figure 34a: Close-up of the amplifier section. The MAX98357A I2S Class-D amplifier breakout (LRC, BCLK, DIN, GAIN, SD, Vin, GND pins labelled), its decoupling components, the I2S signal wires, and the 470 uF bulk capacitor on the 5 V rail.*
+
+![ILI9341 display module - front](fig35_display_front.jpeg)
+
+*Figure 35: The 2.8-inch ILI9341 SPI TFT display module (front). This is the classroom status panel; the live content it renders is shown in the kiosk view of Figure 21.*
+
+![ILI9341 display module - back](fig35a_display_back.jpeg)
+
+*Figure 35a: Back of the ILI9341 module, showing the "2.8" TFT SPI 240x320" marking, the SD-card slot, and the labelled pin header (VCC, GND, CS, RESET, D/C, SDI/MOSI, SCK, LED, SDO/MISO) used for the wiring in Table 5.*
+
+![Speaker and emergency panic button](fig36a_speaker_button.jpeg)
+
+*Figure 36: The bell speaker (4 ohm, 3 W) and the emergency panic button. The speaker is driven by the MAX98357A amplifier; the momentary red panic button is wired to GPIO 26 and triggers the emergency-override alarm.*
 
 ### 5.4 System integration
 
