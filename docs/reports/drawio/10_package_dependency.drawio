@@ -1,0 +1,22 @@
+<mxfile host="app.diagrams.net">
+  <diagram name="Package Dependency" id="pkg">
+<mxGraphModel dx="900" dy="640" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="880" pageHeight="480" math="0" shadow="0">
+  <root>
+    <mxCell id="0" /><mxCell id="1" parent="0" />
+    <mxCell id="t" value="Package / module dependency diagram" style="text;html=1;strokeColor=none;fillColor=none;align=center;fontFamily=Times New Roman;fontSize=13;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="250" y="8" width="380" height="20" as="geometry" /></mxCell>
+    <mxCell id="be" value="backend/app&#10;(api, services, models, core)" style="shape=folder;tabWidth=90;tabHeight=18;html=1;whiteSpace=wrap;fillColor=#DAE8FC;strokeColor=#6C8EBF;fontFamily=Times New Roman;fontSize=11;fontStyle=1;verticalAlign=top;spacingTop=22;" vertex="1" parent="1"><mxGeometry x="340" y="60" width="220" height="90" as="geometry" /></mxCell>
+    <mxCell id="rt" value="src/llm_router&#10;(:4000)" style="shape=folder;tabWidth=80;tabHeight=18;html=1;whiteSpace=wrap;fillColor=#B0E3E6;strokeColor=#0E8088;fontFamily=Times New Roman;fontSize=11;fontStyle=1;verticalAlign=top;spacingTop=22;" vertex="1" parent="1"><mxGeometry x="640" y="60" width="180" height="80" as="geometry" /></mxCell>
+    <mxCell id="bp" value="src/bell_player" style="shape=folder;tabWidth=90;tabHeight=18;html=1;whiteSpace=wrap;fillColor=#FFE6CC;strokeColor=#D79B00;fontFamily=Times New Roman;fontSize=11;fontStyle=1;verticalAlign=top;spacingTop=22;" vertex="1" parent="1"><mxGeometry x="60" y="230" width="180" height="70" as="geometry" /></mxCell>
+    <mxCell id="eo" value="src/emergency_override" style="shape=folder;tabWidth=120;tabHeight=18;html=1;whiteSpace=wrap;fillColor=#F8CECC;strokeColor=#B85450;fontFamily=Times New Roman;fontSize=11;fontStyle=1;verticalAlign=top;spacingTop=22;" vertex="1" parent="1"><mxGeometry x="290" y="290" width="200" height="70" as="geometry" /></mxCell>
+    <mxCell id="sd" value="src/smartbell_display" style="shape=folder;tabWidth=110;tabHeight=18;html=1;whiteSpace=wrap;fillColor=#D5E8D4;strokeColor=#82B366;fontFamily=Times New Roman;fontSize=11;fontStyle=1;verticalAlign=top;spacingTop=22;" vertex="1" parent="1"><mxGeometry x="540" y="290" width="190" height="70" as="geometry" /></mxCell>
+    <mxCell id="li" value="src/led_indicator" style="shape=folder;tabWidth=100;tabHeight=18;html=1;whiteSpace=wrap;fillColor=#E1D5E7;strokeColor=#9673A6;fontFamily=Times New Roman;fontSize=11;fontStyle=1;verticalAlign=top;spacingTop=22;" vertex="1" parent="1"><mxGeometry x="60" y="360" width="180" height="60" as="geometry" /></mxCell>
+    <mxCell id="d1" value="OpenAI API (:4000)" style="html=1;endArrow=open;dashed=1;fontFamily=Times New Roman;fontSize=9;labelBackgroundColor=#FFFFFF;edgeStyle=orthogonalEdgeStyle;" edge="1" parent="1" source="be" target="rt"><mxGeometry relative="1" as="geometry" /></mxCell>
+    <mxCell id="d2" value="WS /ws/bell-monitor" style="html=1;endArrow=open;dashed=1;fontFamily=Times New Roman;fontSize=9;labelBackgroundColor=#FFFFFF;edgeStyle=orthogonalEdgeStyle;" edge="1" parent="1" source="bp" target="be"><mxGeometry relative="1" as="geometry" /></mxCell>
+    <mxCell id="d3" value="POST /api/display/emergency" style="html=1;endArrow=open;dashed=1;fontFamily=Times New Roman;fontSize=9;labelBackgroundColor=#FFFFFF;edgeStyle=orthogonalEdgeStyle;" edge="1" parent="1" source="eo" target="be"><mxGeometry relative="1" as="geometry" /></mxCell>
+    <mxCell id="d4" value="local fallback" style="html=1;endArrow=open;dashed=1;fontFamily=Times New Roman;fontSize=9;labelBackgroundColor=#FFFFFF;edgeStyle=orthogonalEdgeStyle;" edge="1" parent="1" source="eo" target="bp"><mxGeometry relative="1" as="geometry" /></mxCell>
+    <mxCell id="d5" value="WS + REST /api/display" style="html=1;endArrow=open;dashed=1;fontFamily=Times New Roman;fontSize=9;labelBackgroundColor=#FFFFFF;edgeStyle=orthogonalEdgeStyle;" edge="1" parent="1" source="sd" target="be"><mxGeometry relative="1" as="geometry" /></mxCell>
+    <mxCell id="d6" value="GPIO status" style="html=1;endArrow=open;dashed=1;fontFamily=Times New Roman;fontSize=9;labelBackgroundColor=#FFFFFF;edgeStyle=orthogonalEdgeStyle;" edge="1" parent="1" source="li" target="be"><mxGeometry relative="1" as="geometry" /></mxCell>
+  </root>
+</mxGraphModel>
+  </diagram>
+</mxfile>

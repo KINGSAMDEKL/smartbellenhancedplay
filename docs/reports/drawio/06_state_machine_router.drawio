@@ -1,0 +1,20 @@
+<mxfile host="app.diagrams.net">
+  <diagram name="Router State Machine" id="sm_router">
+<mxGraphModel dx="900" dy="640" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="820" pageHeight="440" math="0" shadow="0">
+  <root>
+    <mxCell id="0" /><mxCell id="1" parent="0" />
+    <mxCell id="t" value="Connectivity Router - per-provider state machine (2-fail / 2-pass hysteresis)" style="text;html=1;strokeColor=none;fillColor=none;align=center;fontFamily=Times New Roman;fontSize=12;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="80" y="8" width="660" height="20" as="geometry" /></mxCell>
+    <mxCell id="init" value="" style="ellipse;html=1;fillColor=#333333;strokeColor=#333333;" vertex="1" parent="1"><mxGeometry x="90" y="180" width="18" height="18" as="geometry" /></mxCell>
+    <mxCell id="offline" value="OFFLINE&#10;(route -&gt; local llama.cpp)" style="rounded=1;arcSize=25;whiteSpace=wrap;html=1;fillColor=#E1D5E7;strokeColor=#9673A6;fontFamily=Times New Roman;fontSize=12;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="160" y="150" width="200" height="80" as="geometry" /></mxCell>
+    <mxCell id="online" value="ONLINE&#10;(route -&gt; cloud provider)" style="rounded=1;arcSize=25;whiteSpace=wrap;html=1;fillColor=#B0E3E6;strokeColor=#0E8088;fontFamily=Times New Roman;fontSize=12;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="520" y="150" width="200" height="80" as="geometry" /></mxCell>
+    <mxCell id="s0" style="html=1;endArrow=block;endFill=1;" edge="1" parent="1" source="init" target="offline"><mxGeometry relative="1" as="geometry" /></mxCell>
+    <mxCell id="s1" value="probe OK x2  (ok_streak &gt;= 2)" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;fontFamily=Times New Roman;fontSize=10;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.35;entryX=0;entryY=0.35;" edge="1" parent="1" source="offline" target="online"><mxGeometry relative="1" as="geometry" /></mxCell>
+    <mxCell id="s2" value="probe FAIL x2  (fail_streak &gt;= 2)" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;fontFamily=Times New Roman;fontSize=10;labelBackgroundColor=#FFFFFF;exitX=0;exitY=0.7;entryX=1;entryY=0.7;" edge="1" parent="1" source="online" target="offline"><mxGeometry relative="1" as="geometry" /></mxCell>
+    <mxCell id="s3" value="probe fail (reset ok_streak)" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;fontFamily=Times New Roman;fontSize=9;labelBackgroundColor=#FFFFFF;exitX=0.25;exitY=0;entryX=0.75;entryY=0;" edge="1" parent="1" source="offline" target="offline"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="210" y="120" /><mxPoint x="310" y="120" /></Array></mxGeometry></mxCell>
+    <mxCell id="s4" value="probe ok (reset fail_streak)" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;fontFamily=Times New Roman;fontSize=9;labelBackgroundColor=#FFFFFF;exitX=0.75;exitY=0;entryX=0.25;entryY=0;" edge="1" parent="1" source="online" target="online"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="670" y="120" /><mxPoint x="570" y="120" /></Array></mxGeometry></mxCell>
+    <mxCell id="s5" value="request failure -&gt; 45 s cooldown (failover to next provider)" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;fontFamily=Times New Roman;fontSize=9;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=1;entryX=0.5;entryY=1;" edge="1" parent="1" source="online" target="online"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="560" y="300" /><mxPoint x="680" y="300" /></Array></mxGeometry></mxCell>
+    <mxCell id="note" value="Probe = GET /models every 10 s (15 s timeout). Aggregate online = at least one provider available." style="text;html=1;strokeColor=none;fillColor=none;align=center;fontFamily=Times New Roman;fontSize=9;fontColor=#444444;" vertex="1" parent="1"><mxGeometry x="120" y="360" width="580" height="20" as="geometry" /></mxCell>
+  </root>
+</mxGraphModel>
+  </diagram>
+</mxfile>

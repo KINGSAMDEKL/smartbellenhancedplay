@@ -1,0 +1,21 @@
+<mxfile host="app.diagrams.net">
+  <diagram name="Iterative Process" id="iter">
+<mxGraphModel dx="900" dy="600" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="640" pageHeight="500" math="0" shadow="0">
+  <root>
+    <mxCell id="0" /><mxCell id="1" parent="0" />
+    <mxCell id="t" value="Iterative development process model" style="text;html=1;strokeColor=none;fillColor=none;align=center;fontFamily=Times New Roman;fontSize=13;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="150" y="8" width="340" height="20" as="geometry" /></mxCell>
+    <mxCell id="c" value="Iteration&#10;(6 phases,&#10;~11 weeks)" style="ellipse;whiteSpace=wrap;html=1;fillColor=#FFF2CC;strokeColor=#D6B656;fontFamily=Times New Roman;fontSize=11;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="250" y="200" width="140" height="100" as="geometry" /></mxCell>
+    <mxCell id="req" value="Requirements" style="rounded=1;arcSize=30;whiteSpace=wrap;html=1;fillColor=#DAE8FC;strokeColor=#6C8EBF;fontFamily=Times New Roman;fontSize=11;" vertex="1" parent="1"><mxGeometry x="250" y="60" width="140" height="46" as="geometry" /></mxCell>
+    <mxCell id="des" value="Design" style="rounded=1;arcSize=30;whiteSpace=wrap;html=1;fillColor=#DAE8FC;strokeColor=#6C8EBF;fontFamily=Times New Roman;fontSize=11;" vertex="1" parent="1"><mxGeometry x="450" y="180" width="140" height="46" as="geometry" /></mxCell>
+    <mxCell id="imp" value="Implementation" style="rounded=1;arcSize=30;whiteSpace=wrap;html=1;fillColor=#D5E8D4;strokeColor=#82B366;fontFamily=Times New Roman;fontSize=11;" vertex="1" parent="1"><mxGeometry x="450" y="290" width="140" height="46" as="geometry" /></mxCell>
+    <mxCell id="test" value="Testing" style="rounded=1;arcSize=30;whiteSpace=wrap;html=1;fillColor=#FFE6CC;strokeColor=#D79B00;fontFamily=Times New Roman;fontSize=11;" vertex="1" parent="1"><mxGeometry x="250" y="400" width="140" height="46" as="geometry" /></mxCell>
+    <mxCell id="rev" value="Review / Evaluate" style="rounded=1;arcSize=30;whiteSpace=wrap;html=1;fillColor=#F8CECC;strokeColor=#B85450;fontFamily=Times New Roman;fontSize=11;" vertex="1" parent="1"><mxGeometry x="50" y="180" width="140" height="46" as="geometry" /></mxCell>
+    <mxCell id="e1" style="html=1;endArrow=block;edgeStyle=orthogonalEdgeStyle;strokeWidth=1.5;" edge="1" parent="1" source="req" target="des"><mxGeometry relative="1" as="geometry" /></mxCell>
+    <mxCell id="e2" style="html=1;endArrow=block;edgeStyle=orthogonalEdgeStyle;strokeWidth=1.5;" edge="1" parent="1" source="des" target="imp"><mxGeometry relative="1" as="geometry" /></mxCell>
+    <mxCell id="e3" style="html=1;endArrow=block;edgeStyle=orthogonalEdgeStyle;strokeWidth=1.5;" edge="1" parent="1" source="imp" target="test"><mxGeometry relative="1" as="geometry" /></mxCell>
+    <mxCell id="e4" style="html=1;endArrow=block;edgeStyle=orthogonalEdgeStyle;strokeWidth=1.5;" edge="1" parent="1" source="test" target="rev"><mxGeometry relative="1" as="geometry" /></mxCell>
+    <mxCell id="e5" value="next iteration" style="html=1;endArrow=block;edgeStyle=orthogonalEdgeStyle;strokeWidth=1.5;dashed=1;fontFamily=Times New Roman;fontSize=9;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="rev" target="req"><mxGeometry relative="1" as="geometry" /></mxCell>
+  </root>
+</mxGraphModel>
+  </diagram>
+</mxfile>

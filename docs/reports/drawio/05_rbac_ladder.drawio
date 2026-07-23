@@ -1,0 +1,19 @@
+<mxfile host="app.diagrams.net">
+  <diagram name="RBAC Ladder" id="rbac">
+<mxGraphModel dx="900" dy="640" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="720" pageHeight="560" math="0" shadow="0">
+  <root>
+    <mxCell id="0" /><mxCell id="1" parent="0" />
+    <mxCell id="t" value="Role-Based Access Control - 5-tier permission ladder (each role inherits the one below)" style="text;html=1;strokeColor=none;fillColor=none;align=center;fontFamily=Times New Roman;fontSize=12;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="40" y="8" width="640" height="20" as="geometry" /></mxCell>
+    <mxCell id="r5" value="SYSTEM_ADMIN  (rank 5)&#10;manage users &amp; roles, LLM providers, system settings, audit" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#E1D5E7;strokeColor=#9673A6;fontFamily=Times New Roman;fontSize=11;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="120" y="50" width="480" height="55" as="geometry" /></mxCell>
+    <mxCell id="r4" value="HEAD_MASTER  (rank 4)&#10;school-wide: holiday, early closure, assembly, broadcast, emergency, modify bell" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFE6CC;strokeColor=#D79B00;fontFamily=Times New Roman;fontSize=11;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="120" y="140" width="480" height="55" as="geometry" /></mxCell>
+    <mxCell id="r3" value="ACADEMIC_MASTER  (rank 3)&#10;timetable: assign substitute, approve/deny, reshuffle, make-up, merge/split, exams" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#DAE8FC;strokeColor=#6C8EBF;fontFamily=Times New Roman;fontSize=11;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="120" y="230" width="480" height="55" as="geometry" /></mxCell>
+    <mxCell id="r2" value="CLASS_TEACHER  (rank 2)&#10;middle tier: manage / approve within own class" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#D5E8D4;strokeColor=#82B366;fontFamily=Times New Roman;fontSize=11;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="120" y="320" width="480" height="55" as="geometry" /></mxCell>
+    <mxCell id="r1" value="TEACHER  (rank 1)&#10;own periods only: postpone/shorten/extend/cancel, swap, self-study, request substitute" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#F5F5F5;strokeColor=#666666;fontFamily=Times New Roman;fontSize=11;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="120" y="410" width="480" height="55" as="geometry" /></mxCell>
+    <mxCell id="g1" value="inherits" style="html=1;endArrow=block;endFill=0;fontFamily=Times New Roman;fontSize=9;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="r1" target="r2"><mxGeometry relative="1" as="geometry" /></mxCell>
+    <mxCell id="g2" value="inherits" style="html=1;endArrow=block;endFill=0;fontFamily=Times New Roman;fontSize=9;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="r2" target="r3"><mxGeometry relative="1" as="geometry" /></mxCell>
+    <mxCell id="g3" value="inherits" style="html=1;endArrow=block;endFill=0;fontFamily=Times New Roman;fontSize=9;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="r3" target="r4"><mxGeometry relative="1" as="geometry" /></mxCell>
+    <mxCell id="g4" value="inherits" style="html=1;endArrow=block;endFill=0;fontFamily=Times New Roman;fontSize=9;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="r4" target="r5"><mxGeometry relative="1" as="geometry" /></mxCell>
+  </root>
+</mxGraphModel>
+  </diagram>
+</mxfile>
