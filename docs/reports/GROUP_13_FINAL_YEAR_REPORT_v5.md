@@ -338,7 +338,7 @@ To develop an LLM-integrated autonomous smart bell scheduling system for dynamic
 
 **1.3.2 Specific objectives**
 
-1. To review and analyse existing smart bell and timetable-scheduling systems in order to identify their strengths, limitations, and the gap this project addresses.
+1. To review and analyse existing smart bell and timetable-scheduling systems and identify their strengths, limitations, and the gap this project addresses.
 2. To gather and analyse the requirements for the system through interviews, observation, and questionnaires at a partner school.
 3. To design the system (hardware and software) using appropriate engineering diagrams and formal methods.
 4. To implement a functional appliance capable of managing and executing bell schedules in real time through natural-language interaction.
@@ -386,7 +386,7 @@ This chapter reviews the literature most relevant to the project. It covers the 
 
 **Smart bell system.** A programmable device that automates a school bell. Such systems allow ring times, durations, and weekly schedules to be programmed, and they may operate over wired or wireless links. They replace the manually operated bell and are used in schools, factories, and offices [1], [4].
 
-**Large Language Model (LLM).** A class of machine-learning model trained on large text corpora using the transformer architecture [8]. After pre-training, these models are aligned with instruction-following behaviour through supervised fine-tuning and reinforcement learning from human feedback. Modern instruction-tuned LLMs can call external functions ("tools"), allowing them to act on structured systems rather than merely describe them [11], [12].
+**Large Language Model (LLM).** A class of machine-learning model trained on large text corpora using the transformer architecture [8]. After pre-training, these models are aligned with instruction-following behaviour through supervised fine-tuning and reinforcement learning from human feedback. Modern instruction-tuned LLMs can call external functions ("tools"), so they can act on structured systems instead of only describing them [11], [12].
 
 **Schedule-management system.** Software that automates time, appointments, and resource allocation. It evaluates availability, workload, and constraints, and is used in education, healthcare, and business.
 
@@ -614,7 +614,7 @@ Implementation followed the phase structure described in Section 3.4. Two practi
 
 **Simulation-first development.** Every hardware-facing module (display, bell, LED, emergency button) was written with a software simulation mode so that the complete application could be built and tested on a development laptop before any physical hardware was connected. This allowed hardware and software development to proceed in parallel and meant that automated tests could run without hardware.
 
-**Single source of truth for tool definitions.** The agent's 23 base tools are defined in a single Python data structure (`TOOL_DEFS`) that simultaneously serves as the model's function schema and the executor's validation specification. This prevents the specification and the implementation from drifting apart when tools are added or changed.
+**Single source of truth for tool definitions.** The agent's 23 base tools are defined in a single Python data structure (`TOOL_DEFS`) that is both the model's function schema and the executor's validation specification. This stops the specification and the implementation from drifting apart when tools are added or changed.
 
 
 ### 3.8 Testing strategy
