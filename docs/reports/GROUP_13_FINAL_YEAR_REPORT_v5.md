@@ -93,164 +93,15 @@ The results show that the system fires bells on time, enforces role-based access
 
 ## TABLE OF CONTENTS
 
-- DECLARATION AND CERTIFICATION
-- ACKNOWLEDGEMENTS
-- ABSTRACT
-- TABLE OF CONTENTS
-- LIST OF FIGURES
-- LIST OF TABLES
-- LIST OF ABBREVIATIONS
-- CHAPTER ONE: INTRODUCTION
-  - 1.1 Background of the study
-  - 1.2 Problem statement
-  - 1.3 Objectives of the project
-  - 1.4 Scope and limitations
-  - 1.5 Significance of the project
-  - 1.6 Potential customers, competitors and target market
-  - 1.7 Organization of the report
-- CHAPTER TWO: LITERATURE REVIEW
-  - 2.1 Introduction
-  - 2.2 Key concepts and terminology
-  - 2.3 Language models, tool-calling and agentic systems
-  - 2.4 Related works
-  - 2.5 Comparative analysis of existing systems
-  - 2.6 Research gap
-- CHAPTER THREE: METHODOLOGY
-  - 3.1 Introduction
-  - 3.2 Methodology selection and justification
-  - 3.3 Description of the iterative development methodology
-  - 3.4 Phase breakdown and deliverables
-  - 3.5 Requirement-gathering methods
-  - 3.6 Design methods and tools
-  - 3.7 Implementation approach
-  - 3.8 Testing strategy
-  - 3.9 Tools and technologies used
-  - 3.10 Summary of methodology mapped to objectives
-- CHAPTER FOUR: SYSTEM DESIGN
-  - 4.1 Introduction
-  - 4.2 Functional and non-functional requirements
-  - 4.3 Hardware and software requirements
-  - 4.4 System architecture
-  - 4.5 System component diagram
-  - 4.6 System flowchart
-  - 4.7 Hardware design and wiring
-  - 4.8 Use-case model
-  - 4.9 Database design
-  - 4.10 Design of the agentic control logic
-  - 4.11 Chapter summary
-- CHAPTER FIVE: SYSTEM IMPLEMENTATION
-  - 5.1 Introduction
-  - 5.2 Software implementation
-  - 5.3 Hardware implementation
-  - 5.4 System integration
-  - 5.5 Deployment to the Raspberry Pi 5
-  - 5.6 Chapter summary
-- CHAPTER SIX: SYSTEM TESTING AND EVALUATION
-  - 6.1 Introduction
-  - 6.2 Testing objectives
-  - 6.3 Testing strategy, environment and tools
-  - 6.4 Unit testing
-  - 6.5 Integration testing
-  - 6.6 System testing
-  - 6.7 Hardware testing
-  - 6.8 Test execution results summary
-  - 6.9 Requirements traceability matrix
-  - 6.10 Issues identified and resolutions
-  - 6.11 Results interpretation and analysis
-  - 6.12 Known limitations and test notes
-  - 6.13 Chapter summary
-- CHAPTER SEVEN: CONCLUSION AND FUTURE WORK
-  - 7.1 Introduction
-  - 7.2 Summary of the work
-  - 7.3 Achievement of objectives
-  - 7.4 Contributions
-  - 7.5 Limitations
-  - 7.6 Future work
-  - 7.7 Concluding remarks
-- REFERENCES
-- APPENDICES
-
----
-
+*Generated automatically in the Word document — right-click the list and choose “Update Field”.*
 
 ## LIST OF FIGURES
 
-| Figure | Title | Page |
-|--------|-------|------|
-| Figure 1 | System block diagram of the SmartBell appliance | — |
-| Figure 2 | Full system architecture of the SmartBell appliance | — |
-| Figure 3 | Layered system component diagram showing four domains and three coordinator state machines | — |
-| Figure 4 | System operational flowchart | — |
-| Figure 5 | Hardware wiring and interconnection diagram | — |
-| Figure 6 | Use-case diagram of the SmartBell system | — |
-| Figure 7 | Database layering: base template, live data, and audit | — |
-| Figure 8 | Entity-relationship diagram of the database (24 tables) | — |
-| Figure 9 | Agent loop with two-phase preview and confirmation | — |
-| Figure 10 | Role-based access-control ladder | — |
-| Figure 11 | Connectivity-aware router state machine with hysteresis | — |
-| Figure 12 | Bell scheduler state machine | — |
-| Figure 13 | Emergency-override state machine | — |
-| Figure 14 | Implementation phases across the project timeline | — |
-| Figure 15 | LLM architecture decision matrix across five criteria | — |
-| Figure 16 | Sequence diagram of a conversational schedule-change command | — |
-| Figure 17 | Login / authentication page | — |
-| Figure 18 | Chat interface with sidebar and conversation | — |
-| Figure 18a | Assistant reply with a rendered table | — |
-| Figure 19 | Administrator console — user management | — |
-| Figure 19a | Administrator console — system overview | — |
-| Figure 19b | Administrator console — timetable editor | — |
-| Figure 19c | Administrator console — bell schedule | — |
-| Figure 19d | Administrator console — LLM and connectivity router | — |
-| Figure 20 | Settings page | — |
-| Figure 21 | Public class display / kiosk view | — |
-| Figure 22 | Bell-monitor page (screenshot to be captured) | — |
-| Figure 23 | Display-interface trade-off analysis (bar chart) | — |
-| Figure 24 | Audio-output method trade-off analysis (bar chart) | — |
-| Figure 25 | Tone envelopes of the five bell ring patterns | — |
-| Figure 26 | Raspberry Pi 5 memory budget by operating mode | — |
-| Figure 27 | Functional test results by feature area | — |
-| Figure 28 | Measured performance: online versus offline mode | — |
-| Figure 29 | Automated test execution results by suite | — |
-| Figure 30 | Iterative development process model | — |
-| Figure 31 | Data flow diagram (Level 0 context diagram) | — |
-| Figure 32 | Data flow diagram (Level 1) | — |
-| Figure 33 | Assembled hardware prototype — top view | — |
-| Figure 33a | Raspberry Pi 5 with active cooler | — |
-| Figure 34 | Perfboard wiring detail | — |
-| Figure 34a | Amplifier section close-up | — |
-| Figure 35 | ILI9341 display module — front | — |
-| Figure 35a | ILI9341 display module — back | — |
-| Figure 36 | Bell speaker and emergency panic button | — |
-
----
-
+*Generated automatically in the Word document — right-click the list and choose “Update Field”.*
 
 ## LIST OF TABLES
 
-| Table | Title | Page |
-|-------|-------|------|
-| Table 1 | Comparative analysis of existing bell/scheduling systems | — |
-| Table 2 | Development methods and outputs mapped to specific objectives | — |
-| Table 3 | Functional requirements of the SmartBell system | — |
-| Table 4 | Non-functional requirements and measurable targets | — |
-| Table 5 | Raspberry Pi 5 GPIO pin allocation | — |
-| Table 6 | Database schema: 24 tables in five logical layers | — |
-| Table 7 | SmartBell technology stack | — |
-| Table 8 | Comparison of LLM integration approaches | — |
-| Table 9 | Agent tool catalogue (23 base tools + extended tools) | — |
-| Table 10 | Bell ring patterns and audio configuration | — |
-| Table 11 | Bill of materials for the hardware prototype | — |
-| Table 12 | Systemd services installed on the Raspberry Pi 5 | — |
-| Table 13 | System integration test scenarios (SIT-1 to SIT-9) | — |
-| Table 14 | Performance testing results | — |
-| Table 15 | Test execution results summary | — |
-| Table 16 | Requirements traceability matrix | — |
-| Table 17 | Issues identified and their resolutions | — |
-| Table 18 | Methodology phases, activities, and deliverables | — |
-| Table 19 | Requirement-gathering methods and participants | — |
-
----
-
+*Generated automatically in the Word document — right-click the list and choose “Update Field”.*
 
 ## LIST OF ABBREVIATIONS
 
@@ -495,7 +346,7 @@ The six phases were executed sequentially for their primary deliverable but with
 
 
 ```
-[FIGURE 30: Iterative development process model]
+[FIGURE 1: Iterative development process model]
 
 +---------------------------------------------------------------+
 |                                                               |
@@ -524,11 +375,11 @@ All text must be outside the diagram boxes as figure captions, not
 inside the image.
 ```
 
-*Figure 30: Iterative development process model. Each phase produces a tested increment; review feedback feeds into the next phase.*
+*Figure 1: Iterative development process model. Each phase produces a tested increment; review feedback feeds into the next phase.*
 
 ### 3.4 Phase breakdown and deliverables
 
-Table 18 shows the six phases, the duration of each, the activities performed, and the deliverable produced.
+Table 2 shows the six phases, the duration of each, the activities performed, and the deliverable produced.
 
 ```
 +-------+----------------------------+----------+-------------------------------------------+----------------------------------+
@@ -561,12 +412,12 @@ Table 18 shows the six phases, the duration of each, the activities performed, a
 +-------+----------------------------+----------+-------------------------------------------+----------------------------------+
 ```
 
-*Table 18: Methodology phases, activities, and deliverables.*
+*Table 2: Methodology phases, activities, and deliverables.*
 
 
 ### 3.5 Requirement-gathering methods
 
-Requirements were gathered from three sources, summarised in Table 19.
+Requirements were gathered from three sources, summarised in Table 3.
 
 ```
 +---------------------+------------------+-------------------------------------------+----------------------------+
@@ -590,7 +441,7 @@ Requirements were gathered from three sources, summarised in Table 19.
 +---------------------+------------------+-------------------------------------------+----------------------------+
 ```
 
-*Table 19: Requirement-gathering methods and participants.*
+*Table 3: Requirement-gathering methods and participants.*
 
 Key findings from the requirements phase:
 
@@ -657,7 +508,7 @@ The full quantitative results of this strategy are presented in Chapter Six. The
 
 ### 3.10 Summary of methodology mapped to objectives
 
-Table 2 maps each specific objective to the methodology activities and outputs that address it.
+Table 4 maps each specific objective to the methodology activities and outputs that address it.
 
 ```
 +-----+-------------------------------+-------------------------------+---------------------------+
@@ -667,9 +518,9 @@ Table 2 maps each specific objective to the methodology activities and outputs t
 |     |                               | comparison                    | (comparative analysis)    |
 +-----+-------------------------------+-------------------------------+---------------------------+
 | 2   | Gather and analyse            | Interviews, observation,      | Chapter 4, Section 4.2;   |
-|     | requirements                  | questionnaires (Table 19)     | Tables 3 and 4            |
+|     | requirements                  | questionnaires (Table 3)     | Tables 5 and 6            |
 +-----+-------------------------------+-------------------------------+---------------------------+
-| 3   | Design hardware and software  | UML, ER diagrams, state       | Chapter 4; Figures 1-13   |
+| 3   | Design hardware and software  | UML, ER diagrams, state       | Chapter 4; Figures 2-14   |
 |     |                               | machines, block diagrams,     |                           |
 |     |                               | trade-off matrices            |                           |
 +-----+-------------------------------+-------------------------------+---------------------------+
@@ -683,7 +534,7 @@ Table 2 maps each specific objective to the methodology activities and outputs t
 +-----+-------------------------------+-------------------------------+---------------------------+
 ```
 
-*Table 2: Development methods and outputs mapped to the specific objectives.*
+*Table 4: Development methods and outputs mapped to the specific objectives.*
 
 ---
 
@@ -698,7 +549,7 @@ This chapter presents the complete design of the SmartBell system. It defines th
 
 **4.2.1 Functional requirements**
 
-Table 3 lists the fifteen functional requirements. Each requirement has a unique identifier used for traceability in Chapter Six.
+Table 5 lists the fifteen functional requirements. Each requirement has a unique identifier used for traceability in Chapter Six.
 
 ```
 +-------+----------------------------------------------------------------------+
@@ -754,7 +605,7 @@ Table 3 lists the fifteen functional requirements. Each requirement has a unique
 +-------+----------------------------------------------------------------------+
 ```
 
-*Table 3: Functional requirements of the SmartBell system.*
+*Table 5: Functional requirements of the SmartBell system.*
 
 
 **4.2.2 Non-functional requirements**
@@ -788,7 +639,7 @@ Table 3 lists the fifteen functional requirements. Each requirement has a unique
 +-------+-------------------------------+--------------------------------------+
 ```
 
-*Table 4: Non-functional requirements and measurable targets.*
+*Table 6: Non-functional requirements and measurable targets.*
 
 ### 4.3 Hardware and software requirements
 
@@ -825,10 +676,10 @@ Table 3 lists the fifteen functional requirements. Each requirement has a unique
 
 ### 4.4 System architecture
 
-The system architecture is shown in Figure 1 (block diagram) and Figure 2 (full architecture).
+The system architecture is shown in Figure 2 (block diagram) and Figure 3 (full architecture).
 
 ```
-[FIGURE 1: System block diagram of the SmartBell appliance]
+[FIGURE 2: System block diagram of the SmartBell appliance]
 
 Redraw instructions for the final document:
 - Use a single large rectangle labelled "Raspberry Pi 5 (8 GB)" as the main boundary.
@@ -854,14 +705,14 @@ Redraw instructions for the final document:
 - Figure caption goes BELOW the figure, not inside it.
 ```
 
-*Figure 1: System block diagram of the SmartBell appliance.*
+*Figure 2: System block diagram of the SmartBell appliance.*
 
 
 ```
-[FIGURE 2: Full system architecture of the SmartBell appliance]
+[FIGURE 3: Full system architecture of the SmartBell appliance]
 
 Redraw instructions:
-- Same structure as Figure 1 but with more detail inside each block.
+- Same structure as Figure 2 but with more detail inside each block.
 - FastAPI Backend block contains sub-labels:
   * REST API (/api/*)
   * WebSocket (/ws/*)
@@ -878,12 +729,12 @@ Redraw instructions:
   "schedule updates", "ring commands", "display frames").
 ```
 
-*Figure 2: Full system architecture of the SmartBell appliance.*
+*Figure 3: Full system architecture of the SmartBell appliance.*
 
 ### 4.5 System component diagram
 
 ```
-[FIGURE 3: Layered system component diagram]
+[FIGURE 4: Layered system component diagram]
 
 Redraw instructions:
 - Draw four horizontal layers as wide rectangles, stacked vertically:
@@ -917,7 +768,7 @@ Redraw instructions:
 - Each layer rectangle has a clear border and label on the left side.
 ```
 
-*Figure 3: Layered system component diagram showing the four domains and three coordinator state machines.*
+*Figure 4: Layered system component diagram showing the four domains and three coordinator state machines.*
 
 **4.5.1 Hardware domain (the physical layer)**
 
@@ -939,7 +790,7 @@ This layer contains the language model (cloud or local) that interprets natural-
 ### 4.6 System flowchart
 
 ```
-[FIGURE 4: System operational flowchart]
+[FIGURE 5: System operational flowchart]
 
 Redraw instructions:
 - Use standard flowchart symbols: ovals for start/end, rectangles for
@@ -1010,12 +861,12 @@ Flow:
   [END (oval)]
 ```
 
-*Figure 4: System operational flowchart.*
+*Figure 5: System operational flowchart.*
 
 ### 4.7 Hardware design and wiring
 
 ```
-[FIGURE 5: Hardware wiring and interconnection diagram]
+[FIGURE 6: Hardware wiring and interconnection diagram]
 
 Redraw instructions:
 - Place the Raspberry Pi 5 as a large rectangle in the centre with GPIO pin
@@ -1038,9 +889,9 @@ Redraw instructions:
 - ALL lines straight. NO curves.
 ```
 
-*Figure 5: Hardware wiring and interconnection diagram of the appliance.*
+*Figure 6: Hardware wiring and interconnection diagram of the appliance.*
 
-**GPIO pin allocation (Table 5):**
+**GPIO pin allocation (Table 7):**
 
 ```
 +----------+--------+-------------------+-------------------------+
@@ -1062,13 +913,13 @@ Redraw instructions:
 +----------+--------+-------------------+-------------------------+
 ```
 
-*Table 5: Raspberry Pi 5 GPIO pin allocation.*
+*Table 7: Raspberry Pi 5 GPIO pin allocation.*
 
 
 ### 4.8 Use-case model
 
 ```
-[FIGURE 6: Use-case diagram of the SmartBell system]
+[FIGURE 7: Use-case diagram of the SmartBell system]
 
 Redraw instructions:
 - Draw a system boundary rectangle labelled "SmartBell System".
@@ -1105,7 +956,7 @@ Redraw instructions:
 - ALL lines straight. NO curves. Arrows point from actor to use case.
 ```
 
-*Figure 6: Use-case diagram of the SmartBell system.*
+*Figure 7: Use-case diagram of the SmartBell system.*
 
 ### 4.9 Database design
 
@@ -1116,7 +967,7 @@ The database uses a dual-layer architecture that separates the immutable base ti
 3. Every modification is recorded in the audit tables (ScheduleOverride and CommandLog) with the actor, timestamp, and reason. The audit trail is append-only and never deleted.
 
 ```
-[FIGURE 7: Database layering — base template, live data, and audit]
+[FIGURE 8: Database layering — base template, live data, and audit]
 
 Redraw instructions:
 - Draw three horizontal layers as rectangles:
@@ -1134,15 +985,15 @@ Redraw instructions:
 - ALL lines straight. NO curves.
 ```
 
-*Figure 7: Database layering: base template, live data, and audit.*
+*Figure 8: Database layering: base template, live data, and audit.*
 
 
 **Entity-relationship diagram**
 
-The database has 24 tables organised in five logical groups. The ER diagram (Figure 8) shows the primary entities, their attributes, and the relationships between them.
+The database has 24 tables organised in five logical groups. The ER diagram (Figure 9) shows the primary entities, their attributes, and the relationships between them.
 
 ```
-[FIGURE 8: Entity-relationship diagram of the database (24 tables)]
+[FIGURE 9: Entity-relationship diagram of the database (24 tables)]
 
 Redraw instructions:
 - Use standard ER notation: rectangles for entities, diamonds for
@@ -1328,9 +1179,9 @@ RELATIONSHIPS (draw as straight lines with crow's foot notation):
 - Use crow's foot at the "many" end, single line at the "one" end.
 ```
 
-*Figure 8: Entity-relationship diagram of the database (24 tables in five logical groups).*
+*Figure 9: Entity-relationship diagram of the database (24 tables in five logical groups).*
 
-**Table 6: Database schema — 24 tables in five logical layers.**
+The 24 tables are grouped into five logical layers, as summarised below.
 
 ```
 +-------+-----------------------------+-------------------------------------------+
@@ -1367,7 +1218,7 @@ RELATIONSHIPS (draw as straight lines with crow's foot notation):
 +-------+-----------------------------+-------------------------------------------+
 ```
 
-*Table 6: Database schema — 24 tables in five logical layers.*
+*Table 8: Database schema — 24 tables in five logical layers.*
 
 
 ### 4.10 Design of the agentic control logic
@@ -1382,7 +1233,7 @@ Every write operation follows a two-phase flow:
 If the user says "no" or "cancel", the pending action is discarded. This guarantees that the assistant never claims a change that did not actually commit.
 
 ```
-[FIGURE 9: Agent loop with two-phase preview and confirmation]
+[FIGURE 10: Agent loop with two-phase preview and confirmation]
 
 Redraw instructions:
 - Draw a vertical sequence of process boxes with decision diamonds.
@@ -1413,7 +1264,27 @@ Redraw instructions:
 - ALL lines straight. ALL arrows clearly show direction.
 ```
 
-*Figure 9: Agent loop with two-phase preview and confirmation.*
+*Figure 10: Agent loop with two-phase preview and confirmation.*
+
+Role-based access control (RBAC) is enforced in code before any write is previewed. The system defines five roles, each inheriting the rights of the role below it, as shown in Figure 11.
+
+```
+[FIGURE 11: Role-based access-control ladder]
+
+Redraw instructions:
+- Draw five stacked rectangles (a ladder), widest concept at the bottom,
+  each higher level inheriting the rights below it. From bottom to top:
+  1. [Teacher] - query own timetable; cancel/postpone own periods; report own absence
+  2. [Senior Teacher] - all Teacher rights + request cover for others
+  3. [Academic Master] - all above + modify any period; assign substitutes; shorten breaks/lunch
+  4. [Head Master] - all above + declare school-wide events (holiday, assembly)
+  5. [System Administrator] - all above + manage users, configure LLM, view audit logs
+- Draw straight upward arrows on the left labelled "inherits rights of level below".
+- Each rectangle labelled with the role name and its added rights.
+- ALL lines straight (vertical/horizontal). NO curves. NO overlapping.
+```
+
+*Figure 11: Role-based access-control ladder; each role inherits the rights of the role below it.*
 
 **4.10.2 Connectivity-aware routing**
 
@@ -1428,7 +1299,7 @@ Even while online, a per-request safety net falls back to the local model if a s
 Both online and offline modes are required components of the system. The online mode provides fast, accurate responses from a large cloud model. The offline mode provides continuity during an internet outage using the local 3B model. Neither mode is optional.
 
 ```
-[FIGURE 11: Connectivity-aware router state machine with hysteresis]
+[FIGURE 12: Connectivity-aware router state machine with hysteresis]
 
 Redraw instructions:
 - Draw two state circles: [ONLINE] and [OFFLINE].
@@ -1441,7 +1312,7 @@ Redraw instructions:
 - ALL lines straight. Transition arrows horizontal between the two states.
 ```
 
-*Figure 11: Connectivity-aware router state machine with hysteresis.*
+*Figure 12: Connectivity-aware router state machine with hysteresis.*
 
 **4.10.3 Bell-cascade timing**
 
@@ -1458,7 +1329,7 @@ This computation runs inside the same database transaction that commits the orig
 **4.10.4 Coordinator state machines**
 
 ```
-[FIGURE 12: Bell scheduler state machine]
+[FIGURE 13: Bell scheduler state machine]
 
 Redraw instructions:
 - Three states in a horizontal row: [IDLE] --- [REBUILDING] --- [RINGING]
@@ -1471,10 +1342,10 @@ Redraw instructions:
 - ALL lines straight. Horizontal between states.
 ```
 
-*Figure 12: Bell scheduler state machine.*
+*Figure 13: Bell scheduler state machine.*
 
 ```
-[FIGURE 13: Emergency-override state machine]
+[FIGURE 14: Emergency-override state machine]
 
 Redraw instructions:
 - Three states in a horizontal row: [IDLE] --- [ACTIVE] --- [COOLDOWN]
@@ -1487,7 +1358,7 @@ Redraw instructions:
 - ALL lines straight.
 ```
 
-*Figure 13: Emergency-override state machine.*
+*Figure 14: Emergency-override state machine.*
 
 ### 4.11 Chapter summary
 
@@ -1503,7 +1374,7 @@ This chapter defined the functional and non-functional requirements, presented t
 This chapter documents how the design from Chapter Four was built into working software and hardware. The implementation followed six phases (Section 3.4), each producing an independently testable increment. The chapter first presents the software implementation, then the hardware implementation, and finally system integration and deployment.
 
 ```
-[FIGURE 14: Implementation phases across the project timeline]
+[FIGURE 15: Implementation phases across the project timeline]
 
 Redraw instructions:
 - Draw a horizontal timeline (straight line) with six labelled phases.
@@ -1520,13 +1391,13 @@ Redraw instructions:
 - ALL lines straight. Timeline is a horizontal line with tick marks.
 ```
 
-*Figure 14: Implementation phases across the project timeline.*
+*Figure 15: Implementation phases across the project timeline.*
 
 **5.1.1 Development environment and technology stack**
 
 Development was done on standard laptops running Python 3.11 under Visual Studio Code, with Git and GitHub for version control. Every hardware-facing module was written with a simulation mode so the complete application could be built and tested before physical hardware was connected. The production target is a Raspberry Pi 5 (8 GB) running 64-bit Raspberry Pi OS Lite (Bookworm).
 
-The technology stack is in Table 7.
+The technology stack is in Table 9.
 
 ```
 +-----------------------+----------------------------------------+---------------------------------+
@@ -1559,7 +1430,7 @@ The technology stack is in Table 7.
 +-----------------------+----------------------------------------+---------------------------------+
 ```
 
-*Table 7: SmartBell technology stack.*
+*Table 9: SmartBell technology stack.*
 
 
 ### 5.2 Software implementation
@@ -1603,9 +1474,28 @@ Three integration strategies were compared:
 +--------------+-------------------------------------+---------+-----------------------------------+
 ```
 
-*Table 8: Comparison of LLM integration approaches.*
+*Table 10: Comparison of LLM integration approaches.*
 
-The agent exposes 23 base tools: 13 read-only query tools (lookup_timetable, find_conflicts, find_substitute, device_status, etc.), 9 write tools (modify_period, school_event, assign_teacher, report_absence, etc.), and 1 control tool (confirm_action). All tool schemas are defined in a single `TOOL_DEFS` data structure that drives both the model-facing descriptions and the executor's validation.
+The agent exposes 23 base tools, grouped by function in Table 11. All tool schemas are defined in a single `TOOL_DEFS` data structure that drives both the model-facing descriptions and the executor's validation.
+
+```
++-------------------+-------+------------------------------------------------------------+
+| Category          | Count | Representative tools                                       |
++-------------------+-------+------------------------------------------------------------+
+| Query (read-only) | 13    | lookup_timetable, lookup_person, find_conflicts,          |
+|                   |       | find_substitute, device_status, school_status,            |
+|                   |       | bell_schedule                                              |
++-------------------+-------+------------------------------------------------------------+
+| Write (two-phase) | 9     | modify_period, school_event, assign_teacher,              |
+|                   |       | revert_change, request_slot, report_absence, notify_class  |
++-------------------+-------+------------------------------------------------------------+
+| Control           | 1     | confirm_action                                             |
++-------------------+-------+------------------------------------------------------------+
+| Total             | 23    | —                                                          |
++-------------------+-------+------------------------------------------------------------+
+```
+
+*Table 11: Agent tool catalogue (23 base tools).*
 
 **5.2.4 Connectivity-aware LLM router implementation**
 
@@ -1614,7 +1504,7 @@ The router is a FastAPI proxy that exposes one OpenAI-compatible endpoint to the
 Four architectures were evaluated:
 
 ```
-[FIGURE 15: LLM architecture decision matrix across five criteria]
+[FIGURE 16: LLM architecture decision matrix across five criteria]
 
 Redraw instructions:
 - Draw a table/matrix with 4 rows (architectures) and 5 columns (criteria):
@@ -1624,7 +1514,7 @@ Redraw instructions:
 - Present as a simple grid. ALL lines straight.
 ```
 
-*Figure 15: LLM architecture decision matrix across five criteria.*
+*Figure 16: LLM architecture decision matrix across five criteria.*
 
 **5.2.5 Real-time communication layer**
 
@@ -1636,7 +1526,7 @@ Real-time updates use WebSocket channels [23] built on FastAPI's native support:
 The notifier uses asyncio's `call_soon_threadsafe` to deliver messages from the scheduler's background thread into the main event loop.
 
 ```
-[FIGURE 16: Sequence diagram of a conversational schedule-change command]
+[FIGURE 17: Sequence diagram of a conversational schedule-change command]
 
 Redraw instructions:
 - Standard UML sequence diagram.
@@ -1661,7 +1551,7 @@ Redraw instructions:
 - NO curved lines.
 ```
 
-*Figure 16: Sequence diagram of a conversational schedule-change command.*
+*Figure 17: Sequence diagram of a conversational schedule-change command.*
 
 
 **5.2.6 Frontend implementation**
@@ -1670,47 +1560,47 @@ The web frontend is a React 18 single-page application (SPA) built with TypeScri
 
 **5.2.7 Frontend screens**
 
-The following figures show the principal screens of the web frontend, captured from the running system. Only the bell-monitor screen (Figure 22) is still to be captured before final submission; its placeholder gives the steps.
+The following figures show the principal screens of the web frontend, captured from the running system. Only the bell-monitor screen (Figure 28) is still to be captured before final submission; its placeholder gives the steps.
 
 ![Login / authentication page](fig17_login.png)
 
-*Figure 17: Login / authentication page. The sign-in screen at `/app/login` with the SmartBell logo, email/username and password fields, and the "authorized staff only" notice.*
+*Figure 18: Login / authentication page. The sign-in screen at `/app/login` with the SmartBell logo, email/username and password fields, and the "authorized staff only" notice.*
 
 ![Chat interface with sidebar and conversation](fig18_chat_interface.png)
 
-*Figure 18: Chat interface. The main conversational screen showing the sidebar (Chat, Bell Monitor, Admin, Settings and conversation history), a live conversation with the assistant, and the message input box. The reply includes a rendered school-status block produced by a tool call.*
+*Figure 19: Chat interface. The main conversational screen showing the sidebar (Chat, Bell Monitor, Admin, Settings and conversation history), a live conversation with the assistant, and the message input box. The reply includes a rendered school-status block produced by a tool call.*
 
 ![Chat reply with a rendered table](fig18a_chat_table.png)
 
-*Figure 18a: Assistant reply with a rendered table. A teacher (Mr Mussa Ally) asks "What is going on in the school now?" and the assistant returns a formatted Detail/Status table followed by a plain-language summary, demonstrating fit-for-question formatting (FR-7).*
+*Figure 20: Assistant reply with a rendered table. A teacher (Mr Mussa Ally) asks "What is going on in the school now?" and the assistant returns a formatted Detail/Status table followed by a plain-language summary, demonstrating fit-for-question formatting (FR-7).*
 
 ![Administrator console - user management](fig19_admin_users.png)
 
-*Figure 19: Administrator console — user management. The Users tab lists every staff account with its role (academic master, class teacher, head master, system admin, teacher), assigned period count, last-login time, and active toggle. The role selector enforces the five-level RBAC ladder.*
+*Figure 21: Administrator console — user management. The Users tab lists every staff account with its role (academic master, class teacher, head master, system admin, teacher), assigned period count, last-login time, and active toggle. The role selector enforces the five-level RBAC ladder.*
 
 ![Administrator console - system overview](fig19a_admin_overview.png)
 
-*Figure 19a: Administrator console — system overview. Live health metrics (CPU, memory, disk), counts of users, classes, conversations, and online devices, and the state of the backend, database, LLM router, and scheduler services.*
+*Figure 22: Administrator console — system overview. Live health metrics (CPU, memory, disk), counts of users, classes, conversations, and online devices, and the state of the backend, database, LLM router, and scheduler services.*
 
 ![Administrator console - timetable editor](fig19b_admin_timetable.png)
 
-*Figure 19b: Administrator console — timetable editor. The weekly grid for Form 1A showing periods P1-P9 across Monday to Friday, with the subject and teacher for each slot. Empty slots can be filled with the "add" control.*
+*Figure 23: Administrator console — timetable editor. The weekly grid for Form 1A showing periods P1-P9 across Monday to Friday, with the subject and teacher for each slot. Empty slots can be filled with the "add" control.*
 
 ![Administrator console - bell schedule](fig19c_admin_bells.png)
 
-*Figure 19c: Administrator console — bell schedule. The daily bell skeleton listing each slot's label, start and end time, kind (assembly, lesson, short break, lunch, end of day), and the ring pattern (melody, single, double, long) mapped to it.*
+*Figure 24: Administrator console — bell schedule. The daily bell skeleton listing each slot's label, start and end time, kind (assembly, lesson, short break, lunch, end of day), and the ring pattern (melody, single, double, long) mapped to it.*
 
 ![Administrator console - LLM and connectivity router](fig19d_admin_llm.png)
 
-*Figure 19d: Administrator console — LLM and connectivity router. The router reports mode "Online", the active model, and the provider status (6/6 providers online), with the model-selection controls and the list of configured providers below. This screen demonstrates the online/offline routing described in Section 4.10.2.*
+*Figure 25: Administrator console — LLM and connectivity router. The router reports mode "Online", the active model, and the provider status (6/6 providers online), with the model-selection controls and the list of configured providers below. This screen demonstrates the online/offline routing described in Section 4.10.2.*
 
 ![Settings page](fig20_settings.png)
 
-*Figure 20: Settings page. The user settings screen with tabs for Profile, Appearance, Chat & Voice, Notifications, and Security. The Profile tab shows the editable name, title, email, and phone fields.*
+*Figure 26: Settings page. The user settings screen with tabs for Profile, Appearance, Chat & Voice, Notifications, and Security. The Profile tab shows the editable name, title, email, and phone fields.*
 
 ![Public class display (kiosk view)](fig21_class_display.png)
 
-*Figure 21: Public class display (kiosk view) for Form 1A. The screen shows the "NOW" block (current period), the "NEXT" block, a large live clock with a "live" connection indicator, and the full day's schedule with each slot's time, subject, and teacher. This is the browser kiosk that mirrors the physical ILI9341 panel.*
+*Figure 27: Public class display (kiosk view) for Form 1A. The screen shows the "NOW" block (current period), the "NEXT" block, a large live clock with a "live" connection indicator, and the full day's schedule with each slot's time, subject, and teacher. This is the browser kiosk that mirrors the physical ILI9341 panel.*
 
 ```
 ╔══════════════════════════════════════════════════════════════════════╗
@@ -1726,13 +1616,13 @@ The following figures show the principal screens of the web frontend, captured f
 ║  - The "Ring Now" manual button                                      ║
 ║                                                                      ║
 ║  HOW TO CAPTURE: Log in, open the "Bell Monitor" item in the         ║
-║  sidebar (visible in Figure 18). Take a full-page screenshot and     ║
+║  sidebar (visible in Figure 19). Take a full-page screenshot and     ║
 ║  save it as fig22_bell_monitor.png in this folder.                   ║
 ║                                                                      ║
 ╚══════════════════════════════════════════════════════════════════════╝
 ```
 
-*Figure 22: Bell-monitor page showing ring event history. (Screenshot to be captured — see note above.)*
+*Figure 28: Bell-monitor page showing ring event history. (Screenshot to be captured — see note above.)*
 
 
 **5.2.8 Software testing**
@@ -1750,7 +1640,7 @@ The display is a 2.8-inch ILI9341 SPI TFT panel (320 x 240 pixels) [21] showing 
 Colour coding: green = normal, orange = postponed, red = cancelled, blue = swapped, purple = self-study, teal = substitute. Emergency overrides the normal content with a full-screen red flash.
 
 ```
-[FIGURE 23: Display-interface trade-off analysis]
+[FIGURE 29: Display-interface trade-off analysis]
 
 Redraw instructions:
 - Simple comparison table or bar chart with three options:
@@ -1762,7 +1652,7 @@ Redraw instructions:
 - If drawn as a bar chart: straight horizontal bars, no 3D effects.
 ```
 
-*Figure 23: Display-interface trade-off analysis.*
+*Figure 29: Display-interface trade-off analysis.*
 
 **5.3.2 I2S bell / audio subsystem (MAX98357A)**
 
@@ -1784,10 +1674,10 @@ Five patterns are supported:
 +------------+---------------------+----------+---------------------+
 ```
 
-*Table 10: Bell ring patterns and audio configuration.*
+*Table 12: Bell ring patterns and audio configuration.*
 
 ```
-[FIGURE 24: Audio-output method trade-off analysis]
+[FIGURE 30: Audio-output method trade-off analysis]
 
 Redraw instructions:
 - Comparison table or bar chart with three options:
@@ -1799,10 +1689,10 @@ Redraw instructions:
 - Straight bars, no 3D, no curves.
 ```
 
-*Figure 24: Audio-output method trade-off analysis.*
+*Figure 30: Audio-output method trade-off analysis.*
 
 ```
-[FIGURE 25: Tone envelopes of the five bell ring patterns]
+[FIGURE 31: Tone envelopes of the five bell ring patterns]
 
 Redraw instructions:
 - Five small waveform plots arranged vertically, one per pattern.
@@ -1816,7 +1706,7 @@ Redraw instructions:
 - Label each plot with the pattern name.
 ```
 
-*Figure 25: Tone envelopes of the five bell ring patterns.*
+*Figure 31: Tone envelopes of the five bell ring patterns.*
 
 **5.3.3 Emergency override and RGB status LED**
 
@@ -1828,12 +1718,34 @@ The RGB LED (GPIO 27/22/23) shows: green pulse = idle, blue blink = bell ringing
 
 Assembly was done on an FR4 perfboard with point-to-point soldering. Before first power-on, continuity testing confirmed no short between power rails, and post-power measurements confirmed 5.0 V at the amplifier and 3.3 V at the display.
 
-*Table 11: Bill of materials — see Table in Section 4.3.1.*
+*Table 13: Bill of materials — see Table in Section 4.3.1.*
 
 
 **5.3.5 Assembled hardware prototype**
 
-The following figures are photographs of the assembled hardware prototype.
+The following figures are photographs of the assembled hardware prototype. Figure 32 is a placeholder for the final assembled prototype (in its enclosure), to be added later.
+
+```
+╔══════════════════════════════════════════════════════════════════════╗
+║                                                                      ║
+║              [PHOTO PLACEHOLDER - TO BE ADDED LATER]                ║
+║                                                                      ║
+║  REPLACE WITH: Photograph of the FINAL assembled prototype, showing  ║
+║  the complete SmartBell appliance in its enclosure/case:             ║
+║  - The finished product as it would be mounted in a school           ║
+║  - Display visible and powered on                                    ║
+║  - Speaker, panic button, and status LED accessible on the case      ║
+║  - Clean, presentation-quality photo                                 ║
+║                                                                      ║
+║  PHOTO REQUIREMENTS:                                                 ║
+║  - Well-lit, focused, plain background                               ║
+║  - Resolution at least 1200 x 800 pixels                            ║
+║  - Save as fig_final_prototype.jpeg in this folder                   ║
+║                                                                      ║
+╚══════════════════════════════════════════════════════════════════════╝
+```
+
+*Figure 32: Final assembled prototype in its enclosure. (Photograph to be added.)*
 
 ![Assembled hardware prototype - top view](fig33_prototype_full.jpeg)
 
@@ -1841,27 +1753,27 @@ The following figures are photographs of the assembled hardware prototype.
 
 ![Raspberry Pi 5 with active cooler](fig36b_pi5_cooler.jpeg)
 
-*Figure 33a: The Raspberry Pi 5 (8 GB) compute unit with the official active cooler (heatsink and fan) and the GPIO ribbon cable attached.*
+*Figure 34: The Raspberry Pi 5 (8 GB) compute unit with the official active cooler (heatsink and fan) and the GPIO ribbon cable attached.*
 
 ![Perfboard wiring detail](fig34_perfboard_wiring.jpeg)
 
-*Figure 34: Perfboard wiring detail. The MAX98357A amplifier and the ILI9341 display mounted on the perfboard, with the GPIO extension board, power buses (red/yellow header strips), signal wires, and current-limiting resistors visible.*
+*Figure 35: Perfboard wiring detail. The MAX98357A amplifier and the ILI9341 display mounted on the perfboard, with the GPIO extension board, power buses (red/yellow header strips), signal wires, and current-limiting resistors visible.*
 
 ![Amplifier section close-up](fig36_amplifier.jpeg)
 
-*Figure 34a: Close-up of the amplifier section. The MAX98357A I2S Class-D amplifier breakout (LRC, BCLK, DIN, GAIN, SD, Vin, GND pins labelled), its decoupling components, the I2S signal wires, and the 470 uF bulk capacitor on the 5 V rail.*
+*Figure 36: Close-up of the amplifier section. The MAX98357A I2S Class-D amplifier breakout (LRC, BCLK, DIN, GAIN, SD, Vin, GND pins labelled), its decoupling components, the I2S signal wires, and the 470 uF bulk capacitor on the 5 V rail.*
 
 ![ILI9341 display module - front](fig35_display_front.jpeg)
 
-*Figure 35: The 2.8-inch ILI9341 SPI TFT display module (front). This is the classroom status panel; the live content it renders is shown in the kiosk view of Figure 21.*
+*Figure 37: The 2.8-inch ILI9341 SPI TFT display module (front). This is the classroom status panel; the live content it renders is shown in the kiosk view of Figure 27.*
 
 ![ILI9341 display module - back](fig35a_display_back.jpeg)
 
-*Figure 35a: Back of the ILI9341 module, showing the "2.8" TFT SPI 240x320" marking, the SD-card slot, and the labelled pin header (VCC, GND, CS, RESET, D/C, SDI/MOSI, SCK, LED, SDO/MISO) used for the wiring in Table 5.*
+*Figure 38: Back of the ILI9341 module, showing the "2.8" TFT SPI 240x320" marking, the SD-card slot, and the labelled pin header (VCC, GND, CS, RESET, D/C, SDI/MOSI, SCK, LED, SDO/MISO) used for the wiring in Table 7.*
 
 ![Speaker and emergency panic button](fig36a_speaker_button.jpeg)
 
-*Figure 36: The bell speaker (4 ohm, 3 W) and the emergency panic button. The speaker is driven by the MAX98357A amplifier; the momentary red panic button is wired to GPIO 26 and triggers the emergency-override alarm.*
+*Figure 39: The bell speaker (4 ohm, 3 W) and the emergency panic button. The speaker is driven by the MAX98357A amplifier; the momentary red panic button is wired to GPIO 26 and triggers the emergency-override alarm.*
 
 ### 5.4 System integration
 
@@ -1872,7 +1784,7 @@ System integration connected every module into a single appliance using a bottom
 - Maximum budget: 6 GB (leaving headroom for the OS and file cache)
 
 ```
-[FIGURE 26: Raspberry Pi 5 memory budget by operating mode]
+[FIGURE 40: Raspberry Pi 5 memory budget by operating mode]
 
 Redraw instructions:
 - Stacked bar chart with two bars (Online mode, Offline mode).
@@ -1887,7 +1799,7 @@ Redraw instructions:
 - Straight horizontal bars. Labels on each segment.
 ```
 
-*Figure 26: Raspberry Pi 5 memory budget by operating mode.*
+*Figure 40: Raspberry Pi 5 memory budget by operating mode.*
 
 
 ### 5.5 Deployment to the Raspberry Pi 5
@@ -1928,7 +1840,7 @@ cd smartbell
 +----------------------------+--------------------------+------+
 ```
 
-*Table 12: Systemd services installed on the Raspberry Pi 5.*
+*Table 14: Systemd services installed on the Raspberry Pi 5.*
 
 **Step 8 (optional): Offline model.** Download the Qwen2.5-3B GGUF file and place it in the configured path. The router detects it and enables offline mode.
 
@@ -1994,14 +1906,34 @@ Integration tests verified module interactions:
 
 ### 6.6 System testing
 
-System testing evaluated the complete appliance on the assembled Pi 5.
+System testing evaluated the complete appliance on the assembled Pi 5. Nine end-to-end scenarios (SIT-1 to SIT-9) traced a user action through the agent, the database, the notifier, and the relevant edge module, as listed in Table 15.
+
+```
++-------+-------------------------------+---------------------------------------------+----------------+
+| ID    | Scenario                      | Expected result                             | Verification   |
++-------+-------------------------------+---------------------------------------------+----------------+
+| SIT-1 | Staff self-service query      | Caller-aware answer returned                | Auto           |
+| SIT-2 | Teacher cancels own period    | Preview, commit, audit entry, display       | Auto + Manual  |
+|       |                               | refresh                                     |                |
+| SIT-3 | Whole-day school event        | Committed school-wide; all displays update  | Auto + Manual  |
+| SIT-4 | Cover-request lifecycle       | Approve/deny with a silent board refresh    | Auto           |
+| SIT-5 | Manual bell ring              | Audio plays on the Pi and the bell monitor  | Manual         |
+| SIT-6 | Scheduled bell ring           | Correct bell sounds at the scheduled time   | Manual         |
+| SIT-7 | Emergency button press        | Alarm everywhere; broadcast sent            | Auto + Manual  |
+| SIT-8 | Connectivity drop             | Router flips to local model; chat keeps     | Auto + Manual  |
+|       |                               | working                                     |                |
+| SIT-9 | Streaming response            | Live token-by-token output in the chat UI   | Auto + Manual  |
++-------+-------------------------------+---------------------------------------------+----------------+
+```
+
+*Table 15: System integration test scenarios (SIT-1 to SIT-9).*
 
 **6.6.1 Functional testing**
 
 All functional test cases passed. Results by feature area:
 
 ```
-[FIGURE 27: Functional test results by feature area]
+[FIGURE 41: Functional test results by feature area]
 
 Redraw instructions:
 - Horizontal bar chart.
@@ -2018,7 +1950,7 @@ Redraw instructions:
 - Straight horizontal bars. No 3D.
 ```
 
-*Figure 27: Functional test results by feature area (all cases passed).*
+*Figure 41: Functional test results by feature area (all cases passed).*
 
 **6.6.2 Performance testing**
 
@@ -2037,10 +1969,10 @@ Redraw instructions:
 +-----------------------------------+-------------+-------------+-----------+
 ```
 
-*Table 14: Performance testing results.*
+*Table 16: Performance testing results.*
 
 ```
-[FIGURE 28: Measured performance — online vs offline mode]
+[FIGURE 42: Measured performance — online vs offline mode]
 
 Redraw instructions:
 - Grouped bar chart comparing online and offline for each metric.
@@ -2050,7 +1982,7 @@ Redraw instructions:
 - Straight bars. No 3D.
 ```
 
-*Figure 28: Measured performance: online versus offline mode (log scale).*
+*Figure 42: Measured performance: online versus offline mode (log scale).*
 
 **6.6.3 Usability and reliability testing**
 
@@ -2079,10 +2011,10 @@ Reliability testing: 72 continuous hours under simulated load. 1,440 automated o
 +-----------------------------------------------+-------+---------+----------------------------+
 ```
 
-*Table 15: Test execution results summary.*
+*Table 17: Test execution results summary.*
 
 ```
-[FIGURE 29: Automated test execution results by suite]
+[FIGURE 43: Automated test execution results by suite]
 
 Redraw instructions:
 - Stacked or grouped bar chart showing:
@@ -2092,7 +2024,7 @@ Redraw instructions:
 - Straight bars. No 3D.
 ```
 
-*Figure 29: Automated test execution results by suite.*
+*Figure 43: Automated test execution results by suite.*
 
 **6.8.1 Environmental and profile-dependent cases**
 
@@ -2126,7 +2058,7 @@ The four non-passing cases under the deployed compact profile are not code defec
 | FR-15 | Event-specific bell audio             | test_bell_events, test_bell_player          |
 | NFR-1 | Single-Pi 5 deployment                | Manual on-device deployment                 |
 | NFR-2 | Offline resilience                    | test_connectivity, test_llm_router          |
-| NFR-3 | Response latency                      | Performance testing (Table 14)              |
+| NFR-3 | Response latency                      | Performance testing (Table 16)              |
 | NFR-4 | Commit integrity                      | test_two_phase, test_write_handlers         |
 | NFR-5 | Security                              | test_write_handlers, test_admin_config      |
 | NFR-6 | Maintainability                       | test_tool_standards, test_tool_catalogue    |
@@ -2135,7 +2067,7 @@ The four non-passing cases under the deployed compact profile are not code defec
 +-------+---------------------------------------+---------------------------------------------+
 ```
 
-*Table 16: Requirements traceability matrix.*
+*Table 18: Requirements traceability matrix.*
 
 ### 6.10 Issues identified and resolutions
 
@@ -2160,7 +2092,7 @@ The four non-passing cases under the deployed compact profile are not code defec
 +--------------------------------------------+----------+-----------------------------------------------+----------+
 ```
 
-*Table 17: Issues identified and their resolutions.*
+*Table 19: Issues identified and their resolutions.*
 
 ### 6.11 Results interpretation and analysis
 
@@ -2361,7 +2293,7 @@ The following are representative commands that staff can issue in conversation, 
 ### Appendix D: Data flow diagrams
 
 ```
-[FIGURE 31: Data flow diagram — Level 0 (context diagram)]
+[FIGURE 44: Data flow diagram — Level 0 (context diagram)]
 
 Redraw instructions:
 - One central circle (process): "SmartBell System"
@@ -2383,10 +2315,10 @@ Redraw instructions:
 - ALL lines straight. NO curves.
 ```
 
-*Figure 31: Data flow diagram — Level 0 (context diagram).*
+*Figure 44: Data flow diagram — Level 0 (context diagram).*
 
 ```
-[FIGURE 32: Data flow diagram — Level 1]
+[FIGURE 45: Data flow diagram — Level 1]
 
 Redraw instructions:
 - Decompose the central process into sub-processes (circles):
@@ -2431,7 +2363,7 @@ Redraw instructions:
 - NO diagonal. NO curves. NO overlapping.
 ```
 
-*Figure 32: Data flow diagram — Level 1.*
+*Figure 45: Data flow diagram — Level 1.*
 
 ### Appendix E: Deployment and access information
 
