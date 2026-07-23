@@ -51,3 +51,6 @@ src/llm_router/providers.json
 # Frontend build output + tooling
 frontend/dist/
 frontend/.vite/
+
+# Large report kept local (too big to push over the current link)
+docs/reports/GROUP_13_FINAL_YEAR_REPORT_v2.docx
