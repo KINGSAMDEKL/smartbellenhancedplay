@@ -1,0 +1,24 @@
+[Unit]
+Description=SmartBell HDMI kiosk (cage + chromium, full-screen class display)
+After=smartbell-backend.service systemd-user-sessions.service
+Wants=smartbell-backend.service
+Conflicts=getty@tty1.service
+
+[Service]
+# install.sh rewrites User + XDG_RUNTIME_DIR uid + KIOSK_URL to match this Pi.
+User=pi
+PAMName=login
+TTYPath=/dev/tty1
+StandardInput=tty
+StandardOutput=journal
+StandardError=journal
+PermissionsStartOnly=true
+Environment=XDG_RUNTIME_DIR=/run/user/1000
+Environment=KIOSK_URL=http://localhost:8000/app/display/Form%201A
+# cage is a tiny single-app Wayland kiosk; chromium draws the live display page.
+ExecStart=/usr/bin/cage -s -- /usr/bin/chromium --kiosk --noerrdialogs --disable-infobars --ozone-platform=wayland ${KIOSK_URL}
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target

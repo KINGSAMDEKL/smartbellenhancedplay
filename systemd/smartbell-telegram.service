@@ -1,0 +1,23 @@
+[Unit]
+Description=SmartBell Telegram bot poller (long-poll getUpdates, independent of the web backend)
+After=network-online.target smartbell-backend.service smartbell-llm-router.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=pi
+WorkingDirectory=/home/pi/smartbell-pi/backend
+# Talk to the local LLM router for the interactive Telegram agent chat.
+Environment=OLLAMA_BASE_URL=http://localhost:4000
+Environment=LLM_MODEL=auto
+Environment=ENABLE_AGENT_UPGRADE=false
+Environment=MODEL_DRIVEN_CONFIRM=true
+# backend/.env supplies DATABASE_URL, SECRET_KEY, and (optionally) the Telegram
+# token; the token can also come from the DB (Admin > Messaging). Optional file.
+EnvironmentFile=-/home/pi/smartbell-pi/backend/.env
+ExecStart=/home/pi/smartbell-pi/.venv/bin/python -m app.telegram_poller
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

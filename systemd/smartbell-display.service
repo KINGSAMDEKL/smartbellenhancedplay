@@ -1,0 +1,22 @@
+[Unit]
+Description=SmartBell SPI class-status display (2.8" ILI9341)
+After=network-online.target smartbell-backend.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+# install.sh rewrites the path + user to match this checkout.
+User=pi
+WorkingDirectory=/home/pi/smartbell-pi
+# Per-screen class comes from .env (SBD_CLASS); "auto" drives the real panel on
+# the Pi and falls back to PNG frames if no panel is attached.
+Environment=SBD_BACKEND=auto
+Environment=SBD_BASE_URL=http://localhost:8000
+ExecStart=/home/pi/smartbell-pi/.venv/bin/python /home/pi/smartbell-pi/run.py
+Restart=always
+RestartSec=5
+# Hardware access (SPI/GPIO) — the pi user is usually already in these groups.
+SupplementaryGroups=spi gpio
+
+[Install]
+WantedBy=multi-user.target

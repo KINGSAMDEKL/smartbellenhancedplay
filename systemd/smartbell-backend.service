@@ -1,0 +1,26 @@
+[Unit]
+Description=SmartBell backend (FastAPI + agent + bell scheduler)
+After=network-online.target smartbell-llm-router.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=pi
+WorkingDirectory=/home/pi/smartbell-pi/backend
+# Point the agent at the local LLM router (keyless, NO /v1); the router adds the key.
+Environment=OLLAMA_BASE_URL=http://localhost:4000
+Environment=LLM_MODEL=auto
+# Match the dev launch profile (lean 22-tool base set, single request, model formats tables).
+Environment=AGENT_LAZY_TOOLS=false
+Environment=ENABLE_MODEL_FORMATTING=true
+Environment=ENABLE_AGENT_UPGRADE=false
+Environment=MODEL_DRIVEN_CONFIRM=true
+# Telegram polling runs in its OWN service (smartbell-telegram.service), so the
+# backend must NOT also poll (only one getUpdates consumer per bot token).
+Environment=TELEGRAM_POLL_IN_PROCESS=false
+ExecStart=/home/pi/smartbell-pi/.venv/bin/uvicorn app.main:app --host 0.0.0.0 --port 8000
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

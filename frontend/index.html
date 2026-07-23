@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en" data-theme="dark" data-theme-pref="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/app/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5" />
+    <meta name="color-scheme" content="dark light" />
+    <title>SmartBell</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <script>
+      /* Apply the saved theme before paint to avoid a flash. Mirrors the legacy
+         theme.js contract: localStorage 'smartbell-theme' in light|dark|system|oled. */
+      (function () {
+        try {
+          var KEY = "smartbell-theme";
+          var pref = localStorage.getItem(KEY) || "dark";
+          var resolved = pref;
+          if (pref === "system") {
+            resolved =
+              window.matchMedia &&
+              window.matchMedia("(prefers-color-scheme: light)").matches
+                ? "light"
+                : "dark";
+          }
+          document.documentElement.setAttribute("data-theme", resolved);
+          document.documentElement.setAttribute("data-theme-pref", pref);
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

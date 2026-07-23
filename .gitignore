@@ -1,0 +1,53 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+.venv/
+venv/
+env/
+
+# Local config (never commit real tokens/URLs)
+.env
+config.local.*
+scripts/router.env
+
+# Simulator output frames
+frames/
+*.frame.png
+
+# OS / editor
+.DS_Store
+Thumbs.db
+*.swp
+
+
+# Bundled backend runtime artifacts
+backend/**/__pycache__/
+*.sqlite
+*.sqlite3
+smartbell.db
+smartbell.db-wal
+smartbell.db-shm
+*.db-wal
+*.db-shm
+node_modules/
+# Test caches
+.hypothesis/
+backend/.hypothesis/
+.pytest_cache/
+
+# LLM router runtime state (active provider/model selection)
+src/llm_router/active_provider.json
+src/llm_router/providers.json
+
+
+# Lint / type-check caches
+.ruff_cache/
+.mypy_cache/
+
+# Frontend build output + tooling
+frontend/dist/
+frontend/.vite/

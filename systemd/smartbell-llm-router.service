@@ -1,0 +1,26 @@
+[Unit]
+Description=SmartBell connectivity-aware LLM router (cloud online / local 3B offline)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=pi
+WorkingDirectory=/home/pi/smartbell-pi
+Environment=PYTHONPATH=/home/pi/smartbell-pi/src
+# Non-secret defaults (provider-agnostic; the GROQ_* names are historical).
+Environment=GROQ_BASE_URL=https://api.freemodel.dev/v1
+Environment=GROQ_MODEL=gpt-5.5
+Environment=LOCAL_BASE_URL=http://localhost:8080/v1
+Environment=LOCAL_MODEL=qwen2.5-3b
+Environment=ROUTER_PORT=4000
+# The API key (and any overrides) live here — same plain KEY=value file the dev
+# run_router.sh uses. The leading '-' makes it optional. Applied AFTER the
+# defaults above, so it overrides them.
+EnvironmentFile=-/home/pi/smartbell-pi/scripts/router.env
+ExecStart=/home/pi/smartbell-pi/.venv/bin/python -m llm_router
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

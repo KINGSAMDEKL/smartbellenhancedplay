@@ -1,0 +1,20 @@
+**/.venv/
+**/node_modules/
+**/dist/
+**/__pycache__/
+**/*.pyc
+**/*.db
+**/*.sqlite*
+**/.pytest_cache/
+**/.mypy_cache/
+**/.ruff_cache/
+.git/
+*.log
+frontend/.vite/
+
+# Never bake secrets or runtime state into the image (configure in the WebUI /
+# pass backend/.env at run time with --env-file).
+backend/.env
+scripts/router.env
+src/llm_router/providers.json
+src/llm_router/active_provider.json

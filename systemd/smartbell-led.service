@@ -1,0 +1,28 @@
+[Unit]
+Description=SmartBell RGB status LED (green=idle / blue=ringing / red=emergency)
+After=network-online.target smartbell-backend.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=pi
+WorkingDirectory=/home/pi/smartbell-pi
+Environment=PYTHONPATH=/home/pi/smartbell-pi/src
+Environment=LED_BASE_URL=http://localhost:8000
+Environment=LED_GPIO=27
+Environment=LED_RGB=true
+Environment=LED_GPIO_R=27
+Environment=LED_GPIO_G=22
+Environment=LED_GPIO_B=23
+# Common-cathode LED = true (default). For a COMMON-ANODE RGB LED set this to
+# false AND wire the common leg to 3.3V instead of GND.
+# Common-anode RGB LED (the shipped part) is driven active-low. Set true only for a common-cathode LED.
+Environment=LED_ACTIVE_HIGH=false
+Environment=LED_MODE=auto
+ExecStart=/home/pi/smartbell-pi/.venv/bin/python -m led_indicator
+Restart=always
+RestartSec=5
+SupplementaryGroups=gpio
+
+[Install]
+WantedBy=multi-user.target

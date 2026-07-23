@@ -1,0 +1,37 @@
+# SmartBell — full-stack container (backend + SPA + keyless LLM router).
+#
+#   docker compose up -d --build
+#   open http://localhost:8000/app   (demo login: admin / smartbell123)
+#
+# All secrets are entered in the WebUI after start (Admin -> LLM, Admin ->
+# Messaging) and persist in the named volume below — nothing is baked into the
+# image. The SQLite database and the router's provider state live in /data so
+# they survive `docker compose down` and re-`up`.
+services:
+  smartbell:
+    build: .
+    image: smartbell:latest
+    container_name: smartbell
+    ports:
+      - "8000:8000"
+    # Optional: provide SECRET_KEY / DATABASE_URL (Postgres) / MQTT here.
+    # Safe to omit — the file is not required.
+    env_file:
+      - path: backend/.env
+        required: false
+    environment:
+      # Persist the SQLite DB and the router's provider state in the volume.
+      DATABASE_URL: "sqlite:////data/smartbell.db"
+      ROUTER_STATE_FILE: "/data/active_provider.json"
+      ROUTER_PROVIDERS_FILE: "/data/providers.json"
+      # Seed the demo school on first boot (set false once you have real data).
+      AUTO_SEED: "true"
+      # Generate one and put it in backend/.env for production:
+      #   python -c "import secrets; print(secrets.token_urlsafe(48))"
+      SECRET_KEY: "${SECRET_KEY:-change-me-in-production}"
+    volumes:
+      - smartbell-data:/data
+    restart: unless-stopped
+
+volumes:
+  smartbell-data:
