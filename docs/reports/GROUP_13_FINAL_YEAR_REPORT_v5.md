@@ -334,35 +334,7 @@ The chosen methodology divides the project into six phases. Each phase follows t
 The six phases were executed sequentially for their primary deliverable but with overlap in practice: for example, Phase 4 (display) and Phase 5 (bell) ran partly in parallel because they are independent hardware subsystems.
 
 
-```
-[FIGURE 1: Iterative development process model]
-
-+---------------------------------------------------------------+
-|                                                               |
-|   PHASE 1         PHASE 2         PHASE 3                    |
-|  +--------+      +--------+      +--------+                  |
-|  | Plan   |      | Plan   |      | Plan   |                  |
-|  | Design |      | Design |      | Design |                  |
-|  | Build  | ---> | Build  | ---> | Build  | --->  ...        |
-|  | Test   |      | Test   |      | Test   |                  |
-|  | Review |      | Review |      | Review |                  |
-|  +--------+      +--------+      +--------+                  |
-|       |               |               |                      |
-|       v               v               v                      |
-|   Feedback        Feedback        Feedback                   |
-|   fed into        fed into        fed into                   |
-|   next phase      next phase      next phase                 |
-|                                                               |
-+---------------------------------------------------------------+
-
-NOTE FOR FINAL DOCUMENT: Redraw this diagram using straight horizontal
-arrows between phases. Each phase box should be a rectangle. Feedback
-arrows go from the bottom of each box back to the input of the next box.
-Use only straight lines (horizontal and vertical). No curved lines.
-No overlapping lines. Label each phase clearly (Phase 1 through Phase 6).
-All text must be outside the diagram boxes as figure captions, not
-inside the image.
-```
+![](./fig01_process_model.png)
 
 *Figure 1: Iterative development process model. Each phase produces a tested increment; review feedback feeds into the next phase.*
 
@@ -569,95 +541,18 @@ Table 5 lists the fifteen functional requirements. Each requirement has a unique
 
 The system architecture is shown in Figure 2 (block diagram) and Figure 3 (full architecture).
 
-```
-[FIGURE 2: System block diagram of the SmartBell appliance]
-
-Redraw instructions for the final document:
-- Use a single large rectangle labelled "Raspberry Pi 5 (8 GB)" as the main boundary.
-- Inside, place five rectangular blocks arranged in two rows:
-  Row 1 (top): [FastAPI Backend + Agent] --- [Connectivity Router]
-  Row 2 (bottom): [SPI Display] --- [I2S Bell + Speaker] --- [GPIO: LED + Panic Button]
-- Below the Router block, place [SQLite Database] as a cylinder shape.
-- Outside the Pi rectangle on the left, place a rectangle [Browser / Kiosk / Staff].
-- Outside the Pi rectangle on the right, place a rectangle [Cloud LLM Provider].
-- Draw straight horizontal arrows:
-  * Staff ---> FastAPI Backend (labelled "HTTP / WebSocket")
-  * FastAPI Backend ---> Connectivity Router (labelled "OpenAI-compatible API")
-  * Connectivity Router ---> Cloud LLM Provider (labelled "HTTPS (when online)")
-- Draw straight vertical arrows:
-  * FastAPI Backend ---> SQLite Database (labelled "SQL")
-  * FastAPI Backend ---> SPI Display (labelled "WebSocket push")
-  * FastAPI Backend ---> I2S Bell (labelled "Ring events")
-  * Connectivity Router ---> [llama.cpp local] (labelled "HTTP (when offline)")
-- Place [llama.cpp local] inside the Pi rectangle, below the Router.
-- ALL lines must be straight (horizontal or vertical only).
-- NO curved lines. NO overlapping lines.
-- Arrow heads must clearly show direction of data flow.
-- Figure caption goes BELOW the figure, not inside it.
-```
+![](./fig02_block_diagram.png)
 
 *Figure 2: System block diagram of the SmartBell appliance.*
 
 
-```
-[FIGURE 3: Full system architecture of the SmartBell appliance]
-
-Redraw instructions:
-- Same structure as Figure 2 but with more detail inside each block.
-- FastAPI Backend block contains sub-labels:
-  * REST API (/api/*)
-  * WebSocket (/ws/*)
-  * Agent loop (tool-calling)
-  * APScheduler (bell cron)
-  * Validation service
-  * RBAC enforcement
-- Connectivity Router block contains sub-labels:
-  * Health monitor (10 s probe)
-  * Hysteresis logic (2 fail / 2 pass)
-  * Per-request timeout fallback
-- ALL lines straight. NO curves. NO overlaps.
-- Arrow labels state what data flows (e.g., "chat messages", "tool calls",
-  "schedule updates", "ring commands", "display frames").
-```
+![](./fig03_architecture.png)
 
 *Figure 3: Full system architecture of the SmartBell appliance.*
 
 ### 4.5 System component diagram
 
-```
-[FIGURE 4: Layered system component diagram]
-
-Redraw instructions:
-- Draw four horizontal layers as wide rectangles, stacked vertically:
-  Layer 4 (top):    SOFTWARE DOMAIN (the intelligent brain)
-  Layer 3:          COORDINATOR LAYER (core logic)
-  Layer 2:          BOUNDARY LAYER (drivers)
-  Layer 1 (bottom): HARDWARE DOMAIN (physical layer)
-
-- Inside Layer 4, place three boxes side by side:
-  [Cloud LLM] --- [Connectivity Router] --- [Local LLM (llama.cpp)]
-
-- Inside Layer 3, place four boxes side by side:
-  [Agent Engine] --- [Bell Scheduler] --- [Emergency Override] --- [Notifier]
-
-- Inside Layer 2, place four boxes side by side:
-  [SPI Driver] --- [I2S/ALSA Driver] --- [GPIO Driver] --- [WebSocket Layer]
-
-- Inside Layer 1, place four boxes side by side:
-  [ILI9341 Display] --- [MAX98357A + Speaker] --- [LED + Button] --- [RTC Battery]
-
-- Draw straight VERTICAL arrows between layers showing data flow:
-  * Agent Engine (Layer 3) <---> Connectivity Router (Layer 4): "LLM requests/responses"
-  * Bell Scheduler (Layer 3) ---> I2S/ALSA Driver (Layer 2): "play commands"
-  * Emergency Override (Layer 3) ---> GPIO Driver (Layer 2): "alarm trigger"
-  * Notifier (Layer 3) ---> WebSocket Layer (Layer 2): "push updates"
-  * SPI Driver (Layer 2) ---> ILI9341 Display (Layer 1): "frame data (SPI bus)"
-  * I2S/ALSA Driver (Layer 2) ---> MAX98357A (Layer 1): "audio stream (I2S bus)"
-  * GPIO Driver (Layer 2) <---> LED + Button (Layer 1): "signals"
-
-- ALL arrows straight (vertical between layers). NO diagonal. NO curves.
-- Each layer rectangle has a clear border and label on the left side.
-```
+![](./fig04_component_layers.png)
 
 *Figure 4: Layered system component diagram showing the four domains and three coordinator state machines.*
 
@@ -680,105 +575,13 @@ This layer contains the language model (cloud or local) that interprets natural-
 
 ### 4.6 System flowchart
 
-```
-[FIGURE 5: System operational flowchart]
-
-Redraw instructions:
-- Use standard flowchart symbols: ovals for start/end, rectangles for
-  processes, diamonds for decisions, parallelograms for I/O.
-- Flow direction: top to bottom, with branches going left or right.
-- ALL connectors are straight lines (vertical or horizontal with right-angle turns).
-- NO curved lines. NO diagonal lines.
-
-Flow:
-  [START (oval)]
-       |
-       v
-  [User sends message via chat (parallelogram)]
-       |
-       v
-  [Backend receives message; identifies user and role (rectangle)]
-       |
-       v
-  [Agent engine sends request to LLM via router (rectangle)]
-       |
-       v
-  <Is internet available?> (diamond)
-       |                    |
-      YES                  NO
-       |                    |
-       v                    v
-  [Route to cloud     [Route to local
-   LLM (rectangle)]    llama.cpp (rectangle)]
-       |                    |
-       +--------+-----------+
-                |
-                v
-  [LLM returns tool call with arguments (rectangle)]
-                |
-                v
-  <Is the tool a write operation?> (diamond)
-       |                    |
-      YES                  NO
-       |                    |
-       v                    v
-  [Show preview to      [Execute read query;
-   user (rectangle)]     return result (rectangle)]
-       |                         |
-       v                         v
-  <User confirms?> (diamond)  [Format and display
-       |           |            response (rectangle)]
-      YES         NO                  |
-       |           |                  v
-       v           v              [END (oval)]
-  [Validate args;  [Cancel;
-   check RBAC;      discard (rectangle)]
-   write to DB         |
-   (rectangle)]        v
-       |           [END (oval)]
-       v
-  [Cascade bell timings (rectangle)]
-       |
-       v
-  [Push update to displays via WebSocket (rectangle)]
-       |
-       v
-  [Log action to audit table (rectangle)]
-       |
-       v
-  [Return confirmation to user (rectangle)]
-       |
-       v
-  [END (oval)]
-```
+![](./fig05_flowchart.png)
 
 *Figure 5: System operational flowchart.*
 
 ### 4.7 Hardware design and wiring
 
-```
-[FIGURE 6: Hardware wiring and interconnection diagram]
-
-Redraw instructions:
-- Place the Raspberry Pi 5 as a large rectangle in the centre with GPIO pin
-  numbers labelled along its edges.
-- Place four external components as rectangles around the Pi:
-  * ILI9341 Display (left side)
-  * MAX98357A Amplifier + Speaker (right side)
-  * RGB LED (bottom-left)
-  * Panic Button (bottom-right)
-- Draw straight horizontal or vertical wires from each Pi GPIO pin to the
-  corresponding component pin.
-- Label each wire with the signal name (e.g., SPI_MOSI, SPI_CLK, I2S_BCLK).
-- Use different line weights or dashes to distinguish:
-  * Power lines (thick solid): 5V, 3.3V, GND
-  * Data lines (medium solid): SPI, I2S signals
-  * Control lines (thin solid): GPIO for LED, button
-- Show resistors as zigzag symbols inline on LED lines.
-- Show capacitors as parallel-line symbols near power pins.
-- NO crossed wires. Route wires around components with right-angle turns.
-- ALL lines straight. NO curves.
-```
+![](./fig06_wiring.png)
 
 *Figure 6: Hardware wiring and interconnection diagram of the appliance.*
 
@@ -795,43 +598,7 @@ Redraw instructions:
 
 ### 4.8 Use-case model
 
-```
-[FIGURE 7: Use-case diagram of the SmartBell system]
-
-Redraw instructions:
-- Draw a system boundary rectangle labelled "SmartBell System".
-- Place five actors (stick figures) OUTSIDE the boundary:
-  Left side:  Teacher, Academic Master, Head Master, System Administrator
-  Right side: Bell Scheduler (automated daemon, shown as a box with <<actor>>)
-
-- Place use cases (ovals) INSIDE the boundary:
-  * Query own timetable
-  * Cancel own period
-  * Postpone own period
-  * Swap periods
-  * Report absence / request cover
-  * Query any timetable
-  * Modify any period
-  * Assign substitute teacher
-  * Declare school-wide event (holiday, assembly)
-  * Ring bell manually / stop bell
-  * Emergency override
-  * Manage users and roles
-  * Configure LLM provider
-  * View audit logs
-  * Ring bell on schedule (automated)
-  * Cascade bell timings (automated)
-  * Generate weekly timetable from base (automated)
-
-- Draw straight lines from actors to their use cases.
-- Show inheritance between actors:
-  Teacher --<<inherits>>--> Academic Master --<<inherits>>--> Head Master
-  (each higher role can do everything the lower role can, plus more)
-- System Administrator connects to: Manage users, Configure LLM, View audit logs
-- Bell Scheduler connects to: Ring bell on schedule, Cascade timings, Generate weekly
-
-- ALL lines straight. NO curves. Arrows point from actor to use case.
-```
+![](./fig07_usecase.png)
 
 *Figure 7: Use-case diagram of the SmartBell system.*
 
@@ -843,24 +610,7 @@ The database uses a dual-layer architecture that separates the immutable base ti
 2. At the start of each week, a job generates the live timetable for the coming week by copying the base. All runtime modifications (postponements, cancellations, swaps, substitutions) are applied to the live copy only.
 3. Every modification is recorded in the audit tables (ScheduleOverride and CommandLog) with the actor, timestamp, and reason. The audit trail is append-only and never deleted.
 
-```
-[FIGURE 8: Database layering — base template, live data, and audit]
-
-Redraw instructions:
-- Draw three horizontal layers as rectangles:
-  Top layer:    "BASE TIMETABLE (immutable weekly template)"
-  Middle layer: "LIVE TIMETABLE (editable; one copy per week)"
-  Bottom layer: "AUDIT LOG (append-only history)"
-
-- Draw a straight vertical arrow from top to middle, labelled
-  "Weekly generation (copy base to live)".
-- Draw a straight vertical arrow from middle to bottom, labelled
-  "Every modification recorded".
-- Draw a straight horizontal arrow into the middle layer from the left,
-  labelled "Agent write actions (modify, cancel, postpone, swap)".
-
-- ALL lines straight. NO curves.
-```
+![](./fig08_db_layering.png)
 
 *Figure 8: Database layering: base template, live data, and audit.*
 
@@ -869,192 +619,7 @@ Redraw instructions:
 
 The database has 24 tables organised in five logical groups. The ER diagram (Figure 9) shows the primary entities, their attributes, and the relationships between them.
 
-```
-[FIGURE 9: Entity-relationship diagram of the database (24 tables)]
-
-Redraw instructions:
-- Use standard ER notation: rectangles for entities, diamonds for
-  relationships, ovals for attributes. Primary keys underlined.
-- Alternatively, use the "crow's foot" notation common in database design.
-- Arrange entities in five groups (use colour-coding or spatial grouping):
-
-GROUP 1: PEOPLE (top-left area)
-  +------------------+       +------------------+
-  | User             |       | UserSettings     |
-  |------------------|       |------------------|
-  | PK id            |       | PK/FK user_id    |
-  | username         |<----->| theme            |
-  | email            |  1:1  | font_size        |
-  | password_hash    |       | voice_enabled    |
-  | title            |       | speech_lang      |
-  | full_name        |       | stream_responses |
-  | role (enum)      |       | show_tool_calls  |
-  | phone            |       | sound_alerts     |
-  | is_active        |       | ...              |
-  | telegram_chat_id |       +------------------+
-  | session_token    |
-  | created_at       |
-  | last_login       |
-  +------------------+
-
-GROUP 2: SCHOOL STRUCTURE (top-right area)
-  +------------------+    +------------------+    +------------------+
-  | SchoolClass      |    | Subject          |    | Room             |
-  |------------------|    |------------------|    |------------------|
-  | PK id            |    | PK id            |    | PK id            |
-  | form_level       |    | name             |    | name             |
-  | stream           |    | code             |    | is_lab           |
-  | name             |    | is_core          |    | capacity         |
-  | FK room_id       |    +------------------+    +------------------+
-  | FK class_teacher |
-  +------------------+
-
-  +-------------------------+
-  | TeachingAssignment      |
-  |-------------------------|
-  | PK id                   |
-  | FK teacher_id --> User  |
-  | FK subject_id --> Subject|
-  | FK class_id --> SchoolClass|
-  +-------------------------+
-
-GROUP 3: TIMETABLE (centre area)
-  +---------------------------+     +---------------------------+
-  | TimetableEntry (BASE)     |     | ActiveWeekTimetable (LIVE)|
-  |---------------------------|     |---------------------------|
-  | PK id                     |     | PK id                     |
-  | version                   |     | week_start_date           |
-  | is_active                 |     | FK class_id               |
-  | FK class_id               |     | weekday                   |
-  | weekday                   |     | period_number             |
-  | period_number             |     | FK subject_id             |
-  | FK subject_id             |     | FK teacher_id             |
-  | FK teacher_id             |     | FK room_id                |
-  | FK room_id                |     | status (enum)             |
-  +---------------------------+     | original_start_time       |
-                                    | original_end_time         |
-  +---------------------------+     | actual_start_time         |
-  | TimetableVersion          |     | actual_end_time           |
-  |---------------------------|     | reason                    |
-  | PK id                     |     | FK modified_by            |
-  | version                   |     +---------------------------+
-  | label                     |
-  | is_active                 |     +---------------------------+
-  | FK created_by             |     | NextWeekTimetable         |
-  | created_at                |     | (same structure as above) |
-  +---------------------------+     +---------------------------+
-
-GROUP 4: BELL (bottom-left area)
-  +---------------------------+     +---------------------------+
-  | BellSlot (BASE SKELETON)  |     | ActiveBellQueue (LIVE)    |
-  |---------------------------|     |---------------------------|
-  | PK id                     |     | PK id                     |
-  | sequence                  |     | week_start_date           |
-  | kind (enum)               |     | weekday                   |
-  | label                     |     | sequence                  |
-  | period_number             |     | label                     |
-  | start_time                |     | kind (enum)               |
-  | end_time                  |     | period_number             |
-  | ring_pattern (enum)       |     | original_start            |
-  | rings (boolean)           |     | original_end              |
-  +---------------------------+     | actual_start              |
-                                    | actual_end                |
-  +---------------------------+     | ring_pattern (enum)       |
-  | NextWeekBellQueue         |     | is_active                 |
-  | (same structure as above) |     | reason                    |
-  +---------------------------+     | FK modified_by            |
-                                    +---------------------------+
-
-GROUP 5: AUDIT AND OPERATIONS (bottom-right area)
-  +---------------------------+     +---------------------------+
-  | ScheduleOverride          |     | CommandLog                |
-  |---------------------------|     |---------------------------|
-  | PK id (UUID)              |     | PK id                     |
-  | event_type (enum)         |     | FK user_id                |
-  | status (enum)             |     | raw_text                  |
-  | target_date               |     | interpreted_tool          |
-  | FK class_id               |     | interpreted_args (JSON)   |
-  | period_number             |     | result (enum)             |
-  | FK subject_id             |     | reason                    |
-  | delta_minutes             |     | FK override_id            |
-  | new_start_time            |     | created_at                |
-  | new_end_time              |     +---------------------------+
-  | FK new_room_id            |
-  | FK new_teacher_id         |     +---------------------------+
-  | swap_with_period          |     | StaffMessage              |
-  | message                   |     |---------------------------|
-  | FK created_by             |     | PK id                     |
-  | created_at                |     | FK to_user_id             |
-  | FK approved_by            |     | to_phone                  |
-  | FK cancelled_by           |     | body                      |
-  +---------------------------+     | channel                   |
-                                    | status                    |
-  +---------------------------+     | created_at                |
-  | Conversation              |     +---------------------------+
-  |---------------------------|
-  | PK id (UUID)              |     +---------------------------+
-  | FK user_id                |     | Device                    |
-  | title                     |     |---------------------------|
-  | created_at                |     | PK id                     |
-  | updated_at                |     | device_uid                |
-  +---------------------------+     | name                      |
-       |                            | device_type (enum)        |
-       | 1:N                        | FK class_id               |
-       v                            | status (enum)             |
-  +---------------------------+     | last_seen                 |
-  | Message                   |     | ip_address                |
-  |---------------------------|     +---------------------------+
-  | PK id                     |
-  | FK conversation_id        |     +---------------------------+
-  | role                      |     | AgentMemory               |
-  | content                   |     |---------------------------|
-  | tool_calls (JSON)         |     | PK id                     |
-  | created_at                |     | scope                     |
-  +---------------------------+     | FK user_id                |
-                                    | key                       |
-  +---------------------------+     | value                     |
-  | AgentReminder             |     +---------------------------+
-  |---------------------------|
-  | PK id                     |     +---------------------------+
-  | FK user_id                |     | ScheduledAgentTask        |
-  | text                      |     |---------------------------|
-  | due_at                    |     | PK id                     |
-  | status                    |     | name                      |
-  +---------------------------+     | action                    |
-                                    | params (JSON)             |
-  +---------------------------+     | cron_hour, cron_minute    |
-  | SubstituteOutcome         |     | enabled                   |
-  |---------------------------|     +---------------------------+
-  | PK id                     |
-  | FK teacher_id             |     +---------------------------+
-  | FK class_id               |     | AppSetting                |
-  | FK subject_id             |     |---------------------------|
-  | weekday                   |     | PK key                    |
-  | period_number             |     | value                     |
-  | accepted (boolean)        |     | is_secret                 |
-  +---------------------------+     | updated_at                |
-                                    +---------------------------+
-
-RELATIONSHIPS (draw as straight lines with crow's foot notation):
-  User 1 ---< TeachingAssignment N (one teacher has many assignments)
-  Subject 1 ---< TeachingAssignment N
-  SchoolClass 1 ---< TeachingAssignment N
-  SchoolClass 1 ---< TimetableEntry N
-  SchoolClass 1 ---< ActiveWeekTimetable N
-  SchoolClass 1 ---< ScheduleOverride N
-  User 1 ---< ScheduleOverride N (created_by)
-  User 1 ---< CommandLog N
-  User 1 ---< Conversation N
-  Conversation 1 ---< Message N
-  SchoolClass 1 ---< Device N (for display devices)
-  User 1 --- 1 UserSettings (one-to-one)
-  BellSlot (base) ----generates----> ActiveBellQueue (live)
-  TimetableEntry (base) ----generates----> ActiveWeekTimetable (live)
-
-- ALL relationship lines straight (horizontal or vertical with right-angle bends).
-- NO curves. NO diagonal lines. NO overlapping lines.
-- Use crow's foot at the "many" end, single line at the "one" end.
-```
+![](./fig09_er_diagram.png)
 
 *Figure 9: Entity-relationship diagram of the database (24 tables in five logical groups).*
 
@@ -1101,57 +666,13 @@ Every write operation follows a two-phase flow:
 
 If the user says "no" or "cancel", the pending action is discarded. This guarantees that the assistant never claims a change that did not actually commit.
 
-```
-[FIGURE 10: Agent loop with two-phase preview and confirmation]
-
-Redraw instructions:
-- Draw a vertical sequence of process boxes with decision diamonds.
-- Flow: top to bottom.
-- Boxes:
-  1. [User sends message]
-  2. [Agent calls LLM with tool catalogue]
-  3. [LLM returns tool_call (name + args)]
-  4. <Is it a write tool?> (diamond)
-     - NO --> [Execute read; return result] --> END
-     - YES --> continue
-  5. [Validate args; check RBAC]
-  6. <Validation passed?> (diamond)
-     - NO --> [Return error to user] --> END
-     - YES --> continue
-  7. [Store pending action; show preview to user]
-  8. [Wait for user response]
-  9. <User confirmed?> (diamond)
-     - NO --> [Discard pending action] --> END
-     - YES --> continue
-  10. [Commit to database]
-  11. [Cascade bell timings]
-  12. [Push WebSocket updates to displays]
-  13. [Write audit log entry]
-  14. [Return confirmation to user]
-  15. END
-
-- ALL lines straight. ALL arrows clearly show direction.
-```
+![](./fig10_agent_loop.png)
 
 *Figure 10: Agent loop with two-phase preview and confirmation.*
 
 Role-based access control (RBAC) is enforced in code before any write is previewed. The system defines five roles, each inheriting the rights of the role below it, as shown in Figure 11.
 
-```
-[FIGURE 11: Role-based access-control ladder]
-
-Redraw instructions:
-- Draw five stacked rectangles (a ladder), widest concept at the bottom,
-  each higher level inheriting the rights below it. From bottom to top:
-  1. [Teacher] - query own timetable; cancel/postpone own periods; report own absence
-  2. [Senior Teacher] - all Teacher rights + request cover for others
-  3. [Academic Master] - all above + modify any period; assign substitutes; shorten breaks/lunch
-  4. [Head Master] - all above + declare school-wide events (holiday, assembly)
-  5. [System Administrator] - all above + manage users, configure LLM, view audit logs
-- Draw straight upward arrows on the left labelled "inherits rights of level below".
-- Each rectangle labelled with the role name and its added rights.
-- ALL lines straight (vertical/horizontal). NO curves. NO overlapping.
-```
+![](./fig11_rbac_ladder.png)
 
 *Figure 11: Role-based access-control ladder; each role inherits the rights of the role below it.*
 
@@ -1167,19 +688,7 @@ Even while online, a per-request safety net falls back to the local model if a s
 
 Both online and offline modes are required components of the system. The online mode provides fast, accurate responses from a large cloud model. The offline mode provides continuity during an internet outage using the local 3B model. Neither mode is optional.
 
-```
-[FIGURE 12: Connectivity-aware router state machine with hysteresis]
-
-Redraw instructions:
-- Draw two state circles: [ONLINE] and [OFFLINE].
-- Draw transitions as straight arrows between them:
-  ONLINE ---> OFFLINE: label "2 consecutive probe failures"
-  OFFLINE ---> ONLINE: label "2 consecutive probe successes"
-- Draw a self-loop on ONLINE: label "Per-request timeout: fall back to local for this request only"
-- Draw entry arrow into ONLINE: label "System start (if probe succeeds)"
-- Draw entry arrow into OFFLINE: label "System start (if probe fails)"
-- ALL lines straight. Transition arrows horizontal between the two states.
-```
+![](./fig12_router_sm.png)
 
 *Figure 12: Connectivity-aware router state machine with hysteresis.*
 
@@ -1197,35 +706,11 @@ This computation runs inside the same database transaction that commits the orig
 
 **4.10.4 Coordinator state machines**
 
-```
-[FIGURE 13: Bell scheduler state machine]
-
-Redraw instructions:
-- Three states in a horizontal row: [IDLE] --- [REBUILDING] --- [RINGING]
-- Transitions (straight arrows):
-  * IDLE --> REBUILDING: "midnight cron / schedule change received"
-  * REBUILDING --> IDLE: "rebuild complete; new cron jobs registered"
-  * IDLE --> RINGING: "slot time reached"
-  * RINGING --> IDLE: "ring duration elapsed"
-- Entry arrow into IDLE: "Service start"
-- ALL lines straight. Horizontal between states.
-```
+![](./fig13_bell_sm.png)
 
 *Figure 13: Bell scheduler state machine.*
 
-```
-[FIGURE 14: Emergency-override state machine]
-
-Redraw instructions:
-- Three states in a horizontal row: [IDLE] --- [ACTIVE] --- [COOLDOWN]
-- Transitions (straight arrows):
-  * IDLE --> ACTIVE: "Panic button pressed (GPIO interrupt)"
-  * ACTIVE --> COOLDOWN: "Alarm cleared (button pressed again or admin command)"
-  * COOLDOWN --> IDLE: "Cooldown timer elapsed (5 s)"
-- In ACTIVE state, label: "Continuous alarm sounding; broadcast to all displays"
-- Entry arrow into IDLE: "Service start"
-- ALL lines straight.
-```
+![](./fig14_emergency_sm.png)
 
 *Figure 14: Emergency-override state machine.*
 
@@ -1242,23 +727,7 @@ This chapter defined the functional and non-functional requirements, presented t
 
 This chapter documents how the design from Chapter Four was built into working software and hardware. The implementation followed six phases (Section 3.4), each producing an independently testable increment. The chapter first presents the software implementation, then the hardware implementation, and finally system integration and deployment.
 
-```
-[FIGURE 15: Implementation phases across the project timeline]
-
-Redraw instructions:
-- Draw a horizontal timeline (straight line) with six labelled phases.
-- Each phase is a rectangle sitting above the timeline.
-- Phases are arranged left to right in order:
-  Phase 1: Backend + DB (3 weeks)
-  Phase 2: Agentic LLM (4 weeks)
-  Phase 3: Router (2 weeks)
-  Phase 4: Display (2 weeks) -- overlaps slightly with Phase 5
-  Phase 5: Bell (2 weeks) -- overlaps slightly with Phase 4
-  Phase 6: Integration (3 weeks)
-- Show overlap between Phase 4 and Phase 5 by placing them at the same
-  horizontal position but vertically stacked.
-- ALL lines straight. Timeline is a horizontal line with tick marks.
-```
+![](./fig15_timeline.png)
 
 *Figure 15: Implementation phases across the project timeline.*
 
@@ -1340,16 +809,7 @@ The router is a FastAPI proxy that exposes one OpenAI-compatible endpoint to the
 
 Four architectures were evaluated:
 
-```
-[FIGURE 16: LLM architecture decision matrix across five criteria]
-
-Redraw instructions:
-- Draw a table/matrix with 4 rows (architectures) and 5 columns (criteria):
-  Architectures: Offline-only 3B, Offline-only 7B, Online-only, Hybrid (chosen)
-  Criteria: Accuracy, Latency, RAM usage, Offline resilience, Overall score
-- Score each cell 1-5. Highlight the winning row (Hybrid).
-- Present as a simple grid. ALL lines straight.
-```
+![](./fig16_llm_matrix.png)
 
 *Figure 16: LLM architecture decision matrix across five criteria.*
 
@@ -1362,31 +822,7 @@ Real-time updates use WebSocket channels [23] built on FastAPI's native support:
 
 The notifier uses asyncio's `call_soon_threadsafe` to deliver messages from the scheduler's background thread into the main event loop.
 
-```
-[FIGURE 17: Sequence diagram of a conversational schedule-change command]
-
-Redraw instructions:
-- Standard UML sequence diagram.
-- Lifelines (vertical): User, Frontend, Backend/Agent, Router, LLM, Database, Display
-- Messages (horizontal arrows between lifelines):
-  1. User --> Frontend: "Postpone my period 3 by 10 min"
-  2. Frontend --> Backend: WebSocket message
-  3. Backend --> Router: LLM request (tool catalogue + context)
-  4. Router --> LLM: Forward (cloud or local)
-  5. LLM --> Router: tool_call(modify_period, {period:3, delta:10})
-  6. Router --> Backend: tool_call response
-  7. Backend: Validate args, check RBAC
-  8. Backend --> Frontend: Preview ("Period 3 will start at 10:10. Confirm?")
-  9. User --> Frontend: "yes"
-  10. Frontend --> Backend: confirm
-  11. Backend --> Database: UPDATE active_week_timetable; INSERT schedule_override
-  12. Backend: Cascade bell timings
-  13. Backend --> Display: WebSocket push (new schedule)
-  14. Backend --> Frontend: "Done. Period 3 now starts at 10:10."
-
-- ALL lines straight (horizontal for messages, vertical for lifelines).
-- NO curved lines.
-```
+![](./fig17_sequence.png)
 
 *Figure 17: Sequence diagram of a conversational schedule-change command.*
 
@@ -1439,25 +875,7 @@ The following figures show the principal screens of the web frontend, captured f
 
 *Figure 27: Public class display (kiosk view) for Form 1A. The screen shows the "NOW" block (current period), the "NEXT" block, a large live clock with a "live" connection indicator, and the full day's schedule with each slot's time, subject, and teacher. This is the browser kiosk that mirrors the physical ILI9341 panel.*
 
-```
-╔══════════════════════════════════════════════════════════════════════╗
-║                                                                      ║
-║              [SCREENSHOT PLACEHOLDER - STILL TO CAPTURE]             ║
-║                                                                      ║
-║  This is the only UI screen not yet supplied. Capture it before      ║
-║  final submission.                                                   ║
-║                                                                      ║
-║  REPLACE WITH: Screenshot of the bell-monitor page showing:          ║
-║  - The bell status (idle or ringing)                                 ║
-║  - A log of recent ring events with timestamps and patterns          ║
-║  - The "Ring Now" manual button                                      ║
-║                                                                      ║
-║  HOW TO CAPTURE: Log in, open the "Bell Monitor" item in the         ║
-║  sidebar (visible in Figure 19). Take a full-page screenshot and     ║
-║  save it as fig22_bell_monitor.png in this folder.                   ║
-║                                                                      ║
-╚══════════════════════════════════════════════════════════════════════╝
-```
+*(Screenshot placeholder — the bell-monitor page showing ring-event history will be inserted here.)*
 
 *Figure 28: Bell-monitor page showing ring event history. (Screenshot to be captured — see note above.)*
 
@@ -1476,18 +894,7 @@ The display is a 2.8-inch ILI9341 SPI TFT panel (320 x 240 pixels) [21] showing 
 
 Colour coding: green = normal, orange = postponed, red = cancelled, blue = swapped, purple = self-study, teal = substitute. Emergency overrides the normal content with a full-screen red flash.
 
-```
-[FIGURE 29: Display-interface trade-off analysis]
-
-Redraw instructions:
-- Simple comparison table or bar chart with three options:
-  1. HDMI/DSI monitor — high resolution but expensive, consumes video port, high power
-  2. USB LCD — moderate cost but consumes USB port, driver complexity
-  3. SPI TFT (chosen) — low cost, few GPIO pins, mature Linux support, low power
-- Score each on: Cost, GPIO usage, Driver maturity, Power, Suitability
-- Highlight SPI as the winner.
-- If drawn as a bar chart: straight horizontal bars, no 3D effects.
-```
+![](./fig29_display_tradeoff.png)
 
 *Figure 29: Display-interface trade-off analysis.*
 
@@ -1507,35 +914,11 @@ Five patterns are supported:
 
 *Table 12: Bell ring patterns and audio configuration.*
 
-```
-[FIGURE 30: Audio-output method trade-off analysis]
-
-Redraw instructions:
-- Comparison table or bar chart with three options:
-  1. GPIO PWM — cheap but high distortion, poor audio quality
-  2. USB audio adapter — good quality but consumes USB port
-  3. I2S + MAX98357A (chosen) — true digital path, no DAC needed, clean audio
-- Score each on: Audio quality, Cost, Complexity, Port usage
-- Highlight I2S as the winner.
-- Straight bars, no 3D, no curves.
-```
+![](./fig30_audio_tradeoff.png)
 
 *Figure 30: Audio-output method trade-off analysis.*
 
-```
-[FIGURE 31: Tone envelopes of the five bell ring patterns]
-
-Redraw instructions:
-- Five small waveform plots arranged vertically, one per pattern.
-- X-axis: time (seconds). Y-axis: amplitude.
-- SINGLE: one 3 s burst.
-- DOUBLE: two 1.5 s bursts with a 0.5 s gap.
-- LONG: one 5 s burst.
-- MELODY: four ascending tones (C5, E5, G5, C6) each 2 s.
-- CONTINUOUS: alternating 1200/800 Hz, no end.
-- ALL plot lines straight segments (not hand-drawn curves).
-- Label each plot with the pattern name.
-```
+![](./fig31_tone_envelopes.png)
 
 *Figure 31: Tone envelopes of the five bell ring patterns.*
 
@@ -1556,25 +939,7 @@ Assembly was done on an FR4 perfboard with point-to-point soldering. Before firs
 
 The following figures are photographs of the assembled hardware prototype. Figure 32 is a placeholder for the final assembled prototype (in its enclosure), to be added later.
 
-```
-╔══════════════════════════════════════════════════════════════════════╗
-║                                                                      ║
-║              [PHOTO PLACEHOLDER - TO BE ADDED LATER]                ║
-║                                                                      ║
-║  REPLACE WITH: Photograph of the FINAL assembled prototype, showing  ║
-║  the complete SmartBell appliance in its enclosure/case:             ║
-║  - The finished product as it would be mounted in a school           ║
-║  - Display visible and powered on                                    ║
-║  - Speaker, panic button, and status LED accessible on the case      ║
-║  - Clean, presentation-quality photo                                 ║
-║                                                                      ║
-║  PHOTO REQUIREMENTS:                                                 ║
-║  - Well-lit, focused, plain background                               ║
-║  - Resolution at least 1200 x 800 pixels                            ║
-║  - Save as fig_final_prototype.jpeg in this folder                   ║
-║                                                                      ║
-╚══════════════════════════════════════════════════════════════════════╝
-```
+*(Photograph placeholder — the final assembled prototype in its enclosure will be inserted here.)*
 
 *Figure 32: Final assembled prototype in its enclosure. (Photograph to be added.)*
 
@@ -1614,21 +979,7 @@ System integration connected every module into a single appliance using a bottom
 - Offline mode (local 3B model loaded): about 4.2 GB
 - Maximum budget: 6 GB (leaving headroom for the OS and file cache)
 
-```
-[FIGURE 40: Raspberry Pi 5 memory budget by operating mode]
-
-Redraw instructions:
-- Stacked bar chart with two bars (Online mode, Offline mode).
-- Segments in each bar:
-  * OS + system services
-  * FastAPI backend
-  * SQLite + WAL
-  * llama.cpp model (0 for online, ~3 GB for offline)
-  * Display client + Bell player
-  * Free headroom
-- Total bar height = 8 GB.
-- Straight horizontal bars. Labels on each segment.
-```
+![](./fig40_memory_budget.png)
 
 *Figure 40: Raspberry Pi 5 memory budget by operating mode.*
 
@@ -1744,23 +1095,7 @@ System testing evaluated the complete appliance on the assembled Pi 5. Nine end-
 
 All functional test cases passed. Results by feature area:
 
-```
-[FIGURE 41: Functional test results by feature area]
-
-Redraw instructions:
-- Horizontal bar chart.
-- Feature areas on the Y-axis:
-  * Timetable queries (passed)
-  * Schedule modifications (passed)
-  * Two-phase confirmation (passed)
-  * RBAC enforcement (passed)
-  * Bell scheduling (passed)
-  * Emergency override (passed)
-  * Display updates (passed)
-  * Cover request workflow (passed)
-- All bars reach 100% (all passed).
-- Straight horizontal bars. No 3D.
-```
+![](./fig41_functional_tests.png)
 
 *Figure 41: Functional test results by feature area (all cases passed).*
 
@@ -1774,16 +1109,7 @@ Redraw instructions:
 
 *Table 16: Performance testing results.*
 
-```
-[FIGURE 42: Measured performance — online vs offline mode]
-
-Redraw instructions:
-- Grouped bar chart comparing online and offline for each metric.
-- Use a log scale on the Y-axis (ms) to accommodate the range from 15 ms to 14200 ms.
-- Two bars per metric: blue for online, orange for offline.
-- A dashed horizontal line for the target threshold.
-- Straight bars. No 3D.
-```
+![](./fig42_performance.png)
 
 *Figure 42: Measured performance: online versus offline mode (log scale).*
 
@@ -1811,16 +1137,7 @@ Reliability testing: 72 continuous hours under simulated load. 1,440 automated o
 
 *Table 17: Test execution results summary.*
 
-```
-[FIGURE 43: Automated test execution results by suite]
-
-Redraw instructions:
-- Stacked or grouped bar chart showing:
-  * Backend: 269 passed, 4 environment-dependent
-  * Edge: 54 passed, 0 failed
-- Total: 323/327 = 98.8%
-- Straight bars. No 3D.
-```
+![](./fig43_test_execution.png)
 
 *Figure 43: Automated test execution results by suite.*
 
@@ -2053,76 +1370,11 @@ The following are representative commands that staff can issue in conversation, 
 
 ### Appendix D: Data flow diagrams
 
-```
-[FIGURE 44: Data flow diagram — Level 0 (context diagram)]
-
-Redraw instructions:
-- One central circle (process): "SmartBell System"
-- External entities (rectangles) around it:
-  * Staff (Teachers, Academic Masters, Head Masters)
-  * Bell Hardware (speaker)
-  * Class Displays
-  * Cloud LLM Provider
-  * Telegram/SMS Gateway
-
-- Data flows (straight arrows with labels):
-  * Staff --> System: "Natural-language commands"
-  * System --> Staff: "Responses, confirmations, notifications"
-  * System --> Bell Hardware: "Ring commands (I2S audio)"
-  * System --> Class Displays: "Live schedule data (WebSocket/SPI)"
-  * System <--> Cloud LLM: "LLM requests/responses (HTTPS)"
-  * System --> Telegram: "Staff notifications"
-
-- ALL lines straight. NO curves.
-```
+![](./fig44_dfd0.png)
 
 *Figure 44: Data flow diagram — Level 0 (context diagram).*
 
-```
-[FIGURE 45: Data flow diagram — Level 1]
-
-Redraw instructions:
-- Decompose the central process into sub-processes (circles):
-  P1: "Authentication & session management"
-  P2: "Agent engine (tool-calling loop)"
-  P3: "Validation & RBAC enforcement"
-  P4: "Timetable operations"
-  P5: "Bell scheduler"
-  P6: "Notifier (WebSocket push)"
-  P7: "Connectivity router"
-
-- Data stores (open rectangles):
-  D1: "User database"
-  D2: "Timetable database (base + live)"
-  D3: "Bell queue"
-  D4: "Audit log"
-
-- External entities (same as Level 0):
-  Staff, Bell Hardware, Class Displays, Cloud LLM, Local LLM
-
-- Data flows (straight arrows, labelled):
-  * Staff --> P1: "Login credentials"
-  * P1 --> Staff: "JWT session token"
-  * Staff --> P2: "Natural-language message"
-  * P2 --> P7: "LLM request"
-  * P7 --> Cloud LLM: "Forward request (online)"
-  * P7 --> Local LLM: "Forward request (offline)"
-  * Cloud LLM --> P7: "Tool-call response"
-  * P7 --> P2: "Tool-call response"
-  * P2 --> P3: "Proposed write (tool + args)"
-  * P3 --> D1: "Check user role"
-  * P3 --> P4: "Validated write command"
-  * P4 --> D2: "UPDATE timetable"
-  * P4 --> D3: "Cascade bell timings"
-  * P4 --> D4: "INSERT audit entry"
-  * P4 --> P6: "Schedule change event"
-  * P6 --> Class Displays: "Push update (WebSocket/SPI)"
-  * P5 --> D3: "Read bell queue"
-  * P5 --> Bell Hardware: "Ring command (ALSA/I2S)"
-
-- ALL lines straight (horizontal and vertical with right-angle turns).
-- NO diagonal. NO curves. NO overlapping.
-```
+![](./fig45_dfd1.png)
 
 *Figure 45: Data flow diagram — Level 1.*
 
