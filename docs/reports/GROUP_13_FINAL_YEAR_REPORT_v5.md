@@ -283,22 +283,11 @@ On the foundational side, Vaswani et al. [8] introduced the transformer. Lewis e
 
 Table 1 compares the reviewed systems. A tick (Y) means the capability is present; a cross (N) means it is absent.
 
-```
-+---------------------------+--------+--------+--------+--------+--------+-----------+
-| Capability                | [3]    | [4]    | [6]    | [7]    | [2]    | This work |
-+---------------------------+--------+--------+--------+--------+--------+-----------+
-| Automated ringing         | Y      | Y      | Y      | Y      | N      | Y         |
-| Dynamic rescheduling      | N      | N      | N      | N      | Y      | Y         |
-| Natural-language control  | N      | N      | N      | N      | N      | Y         |
-| Offline operation         | Y      | Y      | Y      | N      | N      | Y         |
-| Audit trail               | N      | N      | N      | N      | N      | Y         |
-| Live class display        | N      | N      | N      | N      | N      | Y         |
-| Emergency override        | N      | N      | N      | N      | N      | Y         |
-| AI/LLM integration        | N      | N      | N      | N      | Y(ML)  | Y(LLM)    |
-| Role-based access control | N      | N      | N      | N      | N      | Y         |
-| Self-contained appliance  | Y      | Y      | Y      | N      | N      | Y         |
-+---------------------------+--------+--------+--------+--------+--------+-----------+
-```
+
+| Capability | [3] | [4] | [6] | [7] | [2] | This work |
+|---|---|---|---|---|---|---|
+| Automated ringing Dynamic rescheduling Natural-language control Offline operation Audit trail Live class display Emergency override AI/LLM integration Role-based access control Self-contained appliance | Y N N Y N N N N N Y | Y N N Y N N N N N Y | Y N N Y N N N N N Y | Y N N N N N N N N N | N Y N N N N N Y(ML) N N | Y Y Y Y Y Y Y Y(LLM) Y Y |
+
 
 *Table 1: Comparative analysis of existing bell/scheduling systems against the proposed system.*
 
@@ -381,36 +370,16 @@ inside the image.
 
 Table 2 shows the six phases, the duration of each, the activities performed, and the deliverable produced.
 
-```
-+-------+----------------------------+----------+-------------------------------------------+----------------------------------+
-| Phase | Name                       | Duration | Activities                                | Deliverable                      |
-+-------+----------------------------+----------+-------------------------------------------+----------------------------------+
-| 1     | Backend and database       | 3 weeks  | Database schema design, FastAPI setup,    | Timetable queryable via REST;    |
-|       |                            |          | SQLAlchemy models, base-to-live week      | seeded demo school; auth/RBAC    |
-|       |                            |          | generation, seed data, auth, RBAC         | working                          |
-+-------+----------------------------+----------+-------------------------------------------+----------------------------------+
-| 2     | Agentic LLM layer          | 4 weeks  | Tool catalogue design, agent loop,        | Chat can query and modify the    |
-|       |                            |          | two-phase confirm, validation service,    | schedule; write actions require   |
-|       |                            |          | audit logging, prompt engineering         | confirmation before commit       |
-+-------+----------------------------+----------+-------------------------------------------+----------------------------------+
-| 3     | Connectivity-aware router  | 2 weeks  | Router proxy, health monitor, hysteresis  | Chat works online; auto-falls    |
-|       |                            |          | logic, local llama.cpp integration,       | back to offline within 20 s      |
-|       |                            |          | per-request timeout fallback              |                                  |
-+-------+----------------------------+----------+-------------------------------------------+----------------------------------+
-| 4     | Display client (SPI)       | 2 weeks  | Pillow renderer, WebSocket subscriber,    | 2.8-inch panel shows live        |
-|       |                            |          | simulator backend, colour-coding design,  | class status; updates on push    |
-|       |                            |          | emergency override display                |                                  |
-+-------+----------------------------+----------+-------------------------------------------+----------------------------------+
-| 5     | Bell subsystem (I2S audio) | 2 weeks  | WAV file generation (SoX), ALSA config,  | Bells ring on schedule with      |
-|       |                            |          | bell-player WebSocket client, cascade     | correct patterns; cascade works  |
-|       |                            |          | wiring to scheduler                       |                                  |
-+-------+----------------------------+----------+-------------------------------------------+----------------------------------+
-| 6     | Integration and deployment | 3 weeks  | Full appliance assembly, GPIO wiring,     | Complete working appliance on    |
-|       |                            |          | emergency-override and LED, systemd       | the Pi 5; 72-hour reliability    |
-|       |                            |          | services, idempotent installer, 72-hour   | test passed; all services start  |
-|       |                            |          | reliability test                          | on boot                          |
-+-------+----------------------------+----------+-------------------------------------------+----------------------------------+
-```
+
+| Phase | Name | Duration | Activities | Deliverable |
+|---|---|---|---|---|
+| 1 | Backend and database | 3 weeks | Database schema design, FastAPI setup, SQLAlchemy models, base-to-live week generation, seed data, auth, RBAC | Timetable queryable via REST; seeded demo school; auth/RBAC working |
+| 2 | Agentic LLM layer | 4 weeks | Tool catalogue design, agent loop, two-phase confirm, validation service, audit logging, prompt engineering | Chat can query and modify the schedule; write actions require confirmation before commit |
+| 3 | Connectivity-aware router | 2 weeks | Router proxy, health monitor, hysteresis logic, local llama.cpp integration, per-request timeout fallback | Chat works online; auto-falls back to offline within 20 s |
+| 4 | Display client (SPI) | 2 weeks | Pillow renderer, WebSocket subscriber, simulator backend, colour-coding design, emergency override display | 2.8-inch panel shows live class status; updates on push |
+| 5 | Bell subsystem (I2S audio) | 2 weeks | WAV file generation (SoX), ALSA config, bell-player WebSocket client, cascade wiring to scheduler | Bells ring on schedule with correct patterns; cascade works |
+| 6 | Integration and deployment | 3 weeks | Full appliance assembly, GPIO wiring, emergency-override and LED, systemd services, idempotent installer, 72-hour reliability test | Complete working appliance on the Pi 5; 72-hour reliability test passed; all services start on boot |
+
 
 *Table 2: Methodology phases, activities, and deliverables.*
 
@@ -419,27 +388,13 @@ Table 2 shows the six phases, the duration of each, the activities performed, an
 
 Requirements were gathered from three sources, summarised in Table 3.
 
-```
-+---------------------+------------------+-------------------------------------------+----------------------------+
-| Method              | Participants     | What was gathered                         | Output                     |
-+---------------------+------------------+-------------------------------------------+----------------------------+
-| Semi-structured     | 2 head teachers, | Current bell-management pain points;      | List of pain points;       |
-| interviews          | 3 academic       | frequency of schedule changes; types of   | change-frequency data;     |
-|                     | masters,         | changes (cancellation, postponement,      | list of change types;      |
-|                     | 1 school         | swap, substitute); who is allowed to make | role hierarchy             |
-|                     | secretary        | which changes                             |                            |
-+---------------------+------------------+-------------------------------------------+----------------------------+
-| Observation         | Research team    | How the current manual bell is operated;  | Process notes; timing      |
-|                     | (5 members)      | how long it takes to communicate a change | measurements; error log    |
-|                     |                  | to all affected parties; error frequency  |                            |
-+---------------------+------------------+-------------------------------------------+----------------------------+
-| Questionnaire       | 12 teachers,     | Willingness to use a chat-based system;   | Acceptance data;           |
-|                     | 4 admin staff    | preferred interaction language (English/  | language preferences;      |
-|                     |                  | Swahili); features considered most        | feature priority ranking   |
-|                     |                  | important; frustrations with current      |                            |
-|                     |                  | system                                    |                            |
-+---------------------+------------------+-------------------------------------------+----------------------------+
-```
+
+| Method | Participants | What was gathered | Output |
+|---|---|---|---|
+| Semi-structured interviews | 2 head teachers, 3 academic masters, 1 school secretary | Current bell-management pain points; frequency of schedule changes; types of changes (cancellation, postponement, swap, substitute); who is allowed to make which changes | List of pain points; change-frequency data; list of change types; role hierarchy |
+| Observation | Research team (5 members) | How the current manual bell is operated; how long it takes to communicate a change to all affected parties; error frequency | Process notes; timing measurements; error log |
+| Questionnaire | 12 teachers, 4 admin staff | Willingness to use a chat-based system; preferred interaction language (English/ Swahili); features considered most important; frustrations with current system | Acceptance data; language preferences; feature priority ranking |
+
 
 *Table 3: Requirement-gathering methods and participants.*
 
@@ -510,29 +465,15 @@ The full quantitative results of this strategy are presented in Chapter Six. The
 
 Table 4 maps each specific objective to the methodology activities and outputs that address it.
 
-```
-+-----+-------------------------------+-------------------------------+---------------------------+
-| Obj | Objective                     | Method/Activity               | Output                    |
-+-----+-------------------------------+-------------------------------+---------------------------+
-| 1   | Review existing systems       | Literature search, critical   | Chapter 2; Table 1        |
-|     |                               | comparison                    | (comparative analysis)    |
-+-----+-------------------------------+-------------------------------+---------------------------+
-| 2   | Gather and analyse            | Interviews, observation,      | Chapter 4, Section 4.2;   |
-|     | requirements                  | questionnaires (Table 3)     | Tables 5 and 6            |
-+-----+-------------------------------+-------------------------------+---------------------------+
-| 3   | Design hardware and software  | UML, ER diagrams, state       | Chapter 4; Figures 2-14   |
-|     |                               | machines, block diagrams,     |                           |
-|     |                               | trade-off matrices            |                           |
-+-----+-------------------------------+-------------------------------+---------------------------+
-| 4   | Implement the system          | Iterative coding across 6     | Chapter 5; working        |
-|     |                               | phases; simulation-first;     | appliance; source repo    |
-|     |                               | hardware assembly             |                           |
-+-----+-------------------------------+-------------------------------+---------------------------+
-| 5   | Test and evaluate             | Unit, integration, system,    | Chapter 6; 327 tests;     |
-|     |                               | hardware testing; 72-hour     | traceability matrix;      |
-|     |                               | reliability run               | performance data          |
-+-----+-------------------------------+-------------------------------+---------------------------+
-```
+
+| Obj | Objective | Method/Activity | Output |
+|---|---|---|---|
+| 1 | Review existing systems | Literature search, critical comparison | Chapter 2; Table 1 (comparative analysis) |
+| 2 | Gather and analyse requirements | Interviews, observation, questionnaires (Table 3) | Chapter 4, Section 4.2; Tables 5 and 6 |
+| 3 | Design hardware and software | UML, ER diagrams, state machines, block diagrams, trade-off matrices | Chapter 4; Figures 2-14 |
+| 4 | Implement the system | Iterative coding across 6 phases; simulation-first; hardware assembly | Chapter 5; working appliance; source repo |
+| 5 | Test and evaluate | Unit, integration, system, hardware testing; 72-hour reliability run | Chapter 6; 327 tests; traceability matrix; performance data |
+
 
 *Table 4: Development methods and outputs mapped to the specific objectives.*
 
@@ -551,93 +492,43 @@ This chapter presents the complete design of the SmartBell system. It defines th
 
 Table 5 lists the fifteen functional requirements. Each requirement has a unique identifier used for traceability in Chapter Six.
 
-```
-+-------+----------------------------------------------------------------------+
-| ID    | Requirement                                                          |
-+-------+----------------------------------------------------------------------+
-| FR-1  | The system shall accept natural-language commands for timetable      |
-|       | queries and modifications.                                           |
-+-------+----------------------------------------------------------------------+
-| FR-2  | Every write operation shall require explicit user confirmation       |
-|       | before committing (two-phase preview/confirm).                       |
-+-------+----------------------------------------------------------------------+
-| FR-3  | Role-based access control shall be enforced in code: teachers can   |
-|       | modify only their own periods; academic masters can modify any       |
-|       | period; head masters can declare school-wide events.                 |
-+-------+----------------------------------------------------------------------+
-| FR-4  | The assistant shall restrict its responses to school-scheduling      |
-|       | topics and maintain a professional tone.                             |
-+-------+----------------------------------------------------------------------+
-| FR-5  | The assistant shall be aware of the caller's identity and role,     |
-|       | addressing them by name and applying the correct permissions.        |
-+-------+----------------------------------------------------------------------+
-| FR-6  | The system shall handle ambiguous and relative-date expressions     |
-|       | (e.g. "next Monday", "my period after lunch").                       |
-+-------+----------------------------------------------------------------------+
-| FR-7  | Query responses shall include only the columns relevant to the      |
-|       | question (e.g. show a status/reason column only when periods        |
-|       | have actually been changed).                                         |
-+-------+----------------------------------------------------------------------+
-| FR-8  | The bell shall ring automatically at scheduled times and on         |
-|       | manual command.                                                      |
-+-------+----------------------------------------------------------------------+
-| FR-9  | An emergency override shall broadcast a continuous alarm and        |
-|       | alert to every display, even if the backend is down.                 |
-+-------+----------------------------------------------------------------------+
-| FR-10 | A per-class live display shall show the current period, countdown,  |
-|       | and next event, updating in real time.                               |
-+-------+----------------------------------------------------------------------+
-| FR-11 | The system shall support a cover-request workflow for teacher        |
-|       | absence (report absence, find substitute, assign cover).             |
-+-------+----------------------------------------------------------------------+
-| FR-12 | The system shall operate offline using a local LLM when the         |
-|       | internet is unavailable. Both online and offline modes are required. |
-+-------+----------------------------------------------------------------------+
-| FR-13 | Every schedule modification shall be permanently logged with the    |
-|       | actor, timestamp, old value, and new value.                          |
-+-------+----------------------------------------------------------------------+
-| FR-14 | The system shall send staff notifications through Telegram and/or   |
-|       | SMS when relevant schedule changes occur.                            |
-+-------+----------------------------------------------------------------------+
-| FR-15 | Different bell patterns (single, double, long, melody, continuous)  |
-|       | shall distinguish period transitions, breaks, lunch, assembly,      |
-|       | and emergency.                                                       |
-+-------+----------------------------------------------------------------------+
-```
+
+| ID | Requirement |
+|---|---|
+| FR-1 | The system shall accept natural-language commands for timetable queries and modifications. |
+| FR-2 | Every write operation shall require explicit user confirmation before committing (two-phase preview/confirm). |
+| FR-3 | Role-based access control shall be enforced in code: teachers can modify only their own periods; academic masters can modify any period; head masters can declare school-wide events. |
+| FR-4 | The assistant shall restrict its responses to school-scheduling topics and maintain a professional tone. |
+| FR-5 | The assistant shall be aware of the caller's identity and role, addressing them by name and applying the correct permissions. |
+| FR-6 | The system shall handle ambiguous and relative-date expressions (e.g. "next Monday", "my period after lunch"). |
+| FR-7 | Query responses shall include only the columns relevant to the question (e.g. show a status/reason column only when periods have actually been changed). |
+| FR-8 | The bell shall ring automatically at scheduled times and on manual command. |
+| FR-9 | An emergency override shall broadcast a continuous alarm and alert to every display, even if the backend is down. |
+| FR-10 | A per-class live display shall show the current period, countdown, and next event, updating in real time. |
+| FR-11 | The system shall support a cover-request workflow for teacher absence (report absence, find substitute, assign cover). |
+| FR-12 | The system shall operate offline using a local LLM when the internet is unavailable. Both online and offline modes are required. |
+| FR-13 | Every schedule modification shall be permanently logged with the actor, timestamp, old value, and new value. |
+| FR-14 | The system shall send staff notifications through Telegram and/or SMS when relevant schedule changes occur. |
+| FR-15 | Different bell patterns (single, double, long, melody, continuous) shall distinguish period transitions, breaks, lunch, assembly, and emergency. |
+
 
 *Table 5: Functional requirements of the SmartBell system.*
 
 
 **4.2.2 Non-functional requirements**
 
-```
-+-------+-------------------------------+--------------------------------------+
-| ID    | Requirement                   | Measurable target                    |
-+-------+-------------------------------+--------------------------------------+
-| NFR-1 | Single-device deployment      | Entire system runs on one Pi 5       |
-+-------+-------------------------------+--------------------------------------+
-| NFR-2 | Offline resilience            | System continues operating within    |
-|       |                               | 20 s of connectivity loss            |
-+-------+-------------------------------+--------------------------------------+
-| NFR-3 | Response latency              | Median < 3 s online; < 15 s offline  |
-+-------+-------------------------------+--------------------------------------+
-| NFR-4 | Data integrity                | No write commits without explicit    |
-|       |                               | confirmation                         |
-+-------+-------------------------------+--------------------------------------+
-| NFR-5 | Security                      | JWT sessions, password hashing,      |
-|       |                               | secrets masked in API and UI         |
-+-------+-------------------------------+--------------------------------------+
-| NFR-6 | Maintainability               | Single-source tool catalogue; no     |
-|       |                               | spec/implementation drift            |
-+-------+-------------------------------+--------------------------------------+
-| NFR-7 | Testability                   | > 95% automated pass rate; edge      |
-|       |                               | modules testable without hardware    |
-+-------+-------------------------------+--------------------------------------+
-| NFR-8 | Reliability                   | Services auto-restart on crash       |
-|       |                               | (systemd Restart=always); 72-hour    |
-|       |                               | continuous operation without failure  |
-+-------+-------------------------------+--------------------------------------+
-```
+
+| ID | Requirement | Measurable target |
+|---|---|---|
+| NFR-1 | Single-device deployment | Entire system runs on one Pi 5 |
+| NFR-2 | Offline resilience | System continues operating within 20 s of connectivity loss |
+| NFR-3 | Response latency | Median < 3 s online; < 15 s offline |
+| NFR-4 | Data integrity | No write commits without explicit confirmation |
+| NFR-5 | Security | JWT sessions, password hashing, secrets masked in API and UI |
+| NFR-6 | Maintainability | Single-source tool catalogue; no spec/implementation drift |
+| NFR-7 | Testability | > 95% automated pass rate; edge modules testable without hardware |
+| NFR-8 | Reliability | Services auto-restart on crash (systemd Restart=always); 72-hour continuous operation without failure |
+
 
 *Table 6: Non-functional requirements and measurable targets.*
 
@@ -893,25 +784,11 @@ Redraw instructions:
 
 **GPIO pin allocation (Table 7):**
 
-```
-+----------+--------+-------------------+-------------------------+
-| GPIO Pin | Signal | Component         | Function                |
-+----------+--------+-------------------+-------------------------+
-| GPIO 8   | CE0    | ILI9341           | SPI chip-select (CS)    |
-| GPIO 9   | MISO   | ILI9341           | SPI data in             |
-| GPIO 10  | MOSI   | ILI9341           | SPI data out            |
-| GPIO 11  | SCLK   | ILI9341           | SPI clock               |
-| GPIO 24  | DC     | ILI9341           | Data/command select     |
-| GPIO 25  | RST    | ILI9341           | Display reset           |
-| GPIO 18  | BCLK   | MAX98357A         | I2S bit clock           |
-| GPIO 19  | LRC    | MAX98357A         | I2S left-right clock    |
-| GPIO 21  | DIN    | MAX98357A         | I2S data in             |
-| GPIO 22  | -      | RGB LED (Blue)    | Blue channel            |
-| GPIO 23  | -      | RGB LED (Green)   | Green channel           |
-| GPIO 27  | -      | RGB LED (Red)     | Red channel             |
-| GPIO 26  | -      | Panic button      | Emergency input (pull-up)|
-+----------+--------+-------------------+-------------------------+
-```
+
+| GPIO Pin | Signal | Component | Function |
+|---|---|---|---|
+| GPIO 8 GPIO 9 GPIO 10 GPIO 11 GPIO 24 GPIO 25 GPIO 18 GPIO 19 GPIO 21 GPIO 22 GPIO 23 GPIO 27 GPIO 26 | CE0 MISO MOSI SCLK DC RST BCLK LRC DIN - - - - | ILI9341 ILI9341 ILI9341 ILI9341 ILI9341 ILI9341 MAX98357A MAX98357A MAX98357A RGB LED (Blue) RGB LED (Green) RGB LED (Red) Panic button | SPI chip-select (CS) SPI data in SPI data out SPI clock Data/command select Display reset I2S bit clock I2S left-right clock I2S data in Blue channel Green channel Red channel Emergency input (pull-up) |
+
 
 *Table 7: Raspberry Pi 5 GPIO pin allocation.*
 
@@ -1183,40 +1060,32 @@ RELATIONSHIPS (draw as straight lines with crow's foot notation):
 
 The 24 tables are grouped into five logical layers, as summarised below.
 
-```
-+-------+-----------------------------+-------------------------------------------+
-| Layer | Table                       | Purpose                                   |
-+-------+-----------------------------+-------------------------------------------+
-| People| User                        | Staff accounts, roles, credentials        |
-|       | UserSettings                | Per-user UI and notification preferences  |
-+-------+-----------------------------+-------------------------------------------+
-| School| SchoolClass                 | Classes/streams (e.g., Form 2C)           |
-|       | Room                        | Physical rooms and labs                   |
-|       | Subject                     | Subjects taught (name + code)             |
-|       | TeachingAssignment          | Who teaches what to which class           |
-+-------+-----------------------------+-------------------------------------------+
-| Time- | TimetableEntry              | Base weekly timetable (immutable)         |
-| table | TimetableVersion            | Version history of base timetables        |
-|       | ActiveWeekTimetable         | Live editable timetable for current week  |
-|       | NextWeekTimetable           | Advance timetable for next week           |
-+-------+-----------------------------+-------------------------------------------+
-| Bell  | BellSlot                    | Base daily bell skeleton (fixed times)    |
-|       | ActiveBellQueue             | Live bell queue for current week          |
-|       | NextWeekBellQueue           | Bell queue for next week                  |
-+-------+-----------------------------+-------------------------------------------+
-| Ops & | ScheduleOverride            | Date-scoped dynamic changes (audit)       |
-| Audit | CommandLog                  | Every NL command + outcome                |
-|       | Conversation                | Chat sessions                             |
-|       | Message                     | Individual chat messages                  |
-|       | Device                      | Registered displays and bell units        |
-|       | AgentMemory                 | Persistent key-value memory               |
-|       | AgentReminder               | Open items/reminders per user             |
-|       | ScheduledAgentTask          | Recurring automated jobs                  |
-|       | StaffMessage                | Outbound notification log                 |
-|       | SubstituteOutcome           | Substitute suggestion acceptance history  |
-|       | AppSetting                  | Runtime-editable configuration            |
-+-------+-----------------------------+-------------------------------------------+
-```
+| Layer | Table | Purpose |
+|-------|-------|---------|
+| People | User | Staff accounts, roles, credentials |
+| People | UserSettings | Per-user UI and notification preferences |
+| School | SchoolClass | Classes/streams (e.g., Form 2C) |
+| School | Room | Physical rooms and labs |
+| School | Subject | Subjects taught (name + code) |
+| School | TeachingAssignment | Who teaches what to which class |
+| Timetable | TimetableEntry | Base weekly timetable (immutable) |
+| Timetable | TimetableVersion | Version history of base timetables |
+| Timetable | ActiveWeekTimetable | Live editable timetable for current week |
+| Timetable | NextWeekTimetable | Advance timetable for next week |
+| Bell | BellSlot | Base daily bell skeleton (fixed times) |
+| Bell | ActiveBellQueue | Live bell queue for current week |
+| Bell | NextWeekBellQueue | Bell queue for next week |
+| Ops & Audit | ScheduleOverride | Date-scoped dynamic changes (audit) |
+| Ops & Audit | CommandLog | Every natural-language command + outcome |
+| Ops & Audit | Conversation | Chat sessions |
+| Ops & Audit | Message | Individual chat messages |
+| Ops & Audit | Device | Registered displays and bell units |
+| Ops & Audit | AgentMemory | Persistent key-value memory |
+| Ops & Audit | AgentReminder | Open items/reminders per user |
+| Ops & Audit | ScheduledAgentTask | Recurring automated jobs |
+| Ops & Audit | StaffMessage | Outbound notification log |
+| Ops & Audit | SubstituteOutcome | Substitute suggestion acceptance history |
+| Ops & Audit | AppSetting | Runtime-editable configuration |
 
 *Table 8: Database schema — 24 tables in five logical layers.*
 
@@ -1399,36 +1268,21 @@ Development was done on standard laptops running Python 3.11 under Visual Studio
 
 The technology stack is in Table 9.
 
-```
-+-----------------------+----------------------------------------+---------------------------------+
-| Layer                 | Technology                             | Role                            |
-+-----------------------+----------------------------------------+---------------------------------+
-| Language              | Python 3.11                            | Backend, agent, router,         |
-|                       |                                        | display client                  |
-+-----------------------+----------------------------------------+---------------------------------+
-| Web framework         | FastAPI + Uvicorn (ASGI)               | REST API and WebSocket server   |
-+-----------------------+----------------------------------------+---------------------------------+
-| ORM / database        | SQLAlchemy 2.0 + SQLite (WAL)          | Timetable, bell queue, audit    |
-+-----------------------+----------------------------------------+---------------------------------+
-| Scheduler             | APScheduler                            | Bell-ring cron jobs, weekly     |
-|                       |                                        | timetable generation            |
-+-----------------------+----------------------------------------+---------------------------------+
-| Cloud LLM             | Hosted OpenAI-compatible provider      | Online reasoning engine         |
-+-----------------------+----------------------------------------+---------------------------------+
-| Local LLM             | llama.cpp + Qwen2.5-3B (Q4_K_M GGUF)  | Offline reasoning engine        |
-+-----------------------+----------------------------------------+---------------------------------+
-| LLM routing           | FastAPI + httpx proxy                  | Online/offline provider select  |
-+-----------------------+----------------------------------------+---------------------------------+
-| Frontend              | React 18, TypeScript 5, Vite,          | Web SPA (chat, admin, kiosk)    |
-|                       | Tailwind CSS, Radix UI                 |                                 |
-+-----------------------+----------------------------------------+---------------------------------+
-| Display rendering     | Pillow, Adafruit Blinka, lgpio         | 2.8-inch ILI9341 SPI panel      |
-+-----------------------+----------------------------------------+---------------------------------+
-| Bell audio            | ALSA (aplay), I2S overlay              | MAX98357A amplifier playback    |
-+-----------------------+----------------------------------------+---------------------------------+
-| Messaging             | Telegram Bot API                       | Staff notifications             |
-+-----------------------+----------------------------------------+---------------------------------+
-```
+
+| Layer | Technology | Role |
+|---|---|---|
+| Language | Python 3.11 | Backend, agent, router, display client |
+| Web framework | FastAPI + Uvicorn (ASGI) | REST API and WebSocket server |
+| ORM / database | SQLAlchemy 2.0 + SQLite (WAL) | Timetable, bell queue, audit |
+| Scheduler | APScheduler | Bell-ring cron jobs, weekly timetable generation |
+| Cloud LLM | Hosted OpenAI-compatible provider | Online reasoning engine |
+| Local LLM | llama.cpp + Qwen2.5-3B (Q4_K_M GGUF) | Offline reasoning engine |
+| LLM routing | FastAPI + httpx proxy | Online/offline provider select |
+| Frontend | React 18, TypeScript 5, Vite, Tailwind CSS, Radix UI | Web SPA (chat, admin, kiosk) |
+| Display rendering | Pillow, Adafruit Blinka, lgpio | 2.8-inch ILI9341 SPI panel |
+| Bell audio | ALSA (aplay), I2S overlay | MAX98357A amplifier playback |
+| Messaging | Telegram Bot API | Staff notifications |
+
 
 *Table 9: SmartBell technology stack.*
 
@@ -1457,43 +1311,26 @@ The dual-layer design keeps the base timetable separate from the live copy. A we
 
 Three integration strategies were compared:
 
-```
-+--------------+-------------------------------------+---------+-----------------------------------+
-| Approach     | Mechanism                           | Verdict | Reason                            |
-+--------------+-------------------------------------+---------+-----------------------------------+
-| RAG          | Retrieve documents, generate answer | Reject  | Cannot perform DB writes; may     |
-|              |                                     |         | hallucinate rows from fragments   |
-+--------------+-------------------------------------+---------+-----------------------------------+
-| Fine-tuning  | Train model on utterance-action     | Reject  | Brittle when tools change;        |
-|              | pairs                               |         | requires retraining; RBAC still   |
-|              |                                     |         | needed in code                    |
-+--------------+-------------------------------------+---------+-----------------------------------+
-| Tool-calling | Model selects typed function + args | CHOSEN  | Model routes intent; code does    |
-|              |                                     |         | validation, RBAC, execution,      |
-|              |                                     |         | audit. Single TOOL_DEFS source.   |
-+--------------+-------------------------------------+---------+-----------------------------------+
-```
+
+| Approach | Mechanism | Verdict | Reason |
+|---|---|---|---|
+| RAG | Retrieve documents, generate answer | Reject | Cannot perform DB writes; may hallucinate rows from fragments |
+| Fine-tuning | Train model on utterance-action pairs | Reject | Brittle when tools change; requires retraining; RBAC still needed in code |
+| Tool-calling | Model selects typed function + args | CHOSEN | Model routes intent; code does validation, RBAC, execution, audit. Single TOOL_DEFS source. |
+
 
 *Table 10: Comparison of LLM integration approaches.*
 
 The agent exposes 23 base tools, grouped by function in Table 11. All tool schemas are defined in a single `TOOL_DEFS` data structure that drives both the model-facing descriptions and the executor's validation.
 
-```
-+-------------------+-------+------------------------------------------------------------+
-| Category          | Count | Representative tools                                       |
-+-------------------+-------+------------------------------------------------------------+
-| Query (read-only) | 13    | lookup_timetable, lookup_person, find_conflicts,          |
-|                   |       | find_substitute, device_status, school_status,            |
-|                   |       | bell_schedule                                              |
-+-------------------+-------+------------------------------------------------------------+
-| Write (two-phase) | 9     | modify_period, school_event, assign_teacher,              |
-|                   |       | revert_change, request_slot, report_absence, notify_class  |
-+-------------------+-------+------------------------------------------------------------+
-| Control           | 1     | confirm_action                                             |
-+-------------------+-------+------------------------------------------------------------+
-| Total             | 23    | —                                                          |
-+-------------------+-------+------------------------------------------------------------+
-```
+
+| Category | Count | Representative tools |
+|---|---|---|
+| Query (read-only) | 13 | lookup_timetable, lookup_person, find_conflicts, find_substitute, device_status, school_status, bell_schedule |
+| Write (two-phase) | 9 | modify_period, school_event, assign_teacher, revert_change, request_slot, report_absence, notify_class |
+| Control | 1 | confirm_action |
+| Total | 23 | — |
+
 
 *Table 11: Agent tool catalogue (23 base tools).*
 
@@ -1662,17 +1499,11 @@ The bell-player module receives ring events over WebSocket and plays the corresp
 
 Five patterns are supported:
 
-```
-+------------+---------------------+----------+---------------------+
-| Pattern    | Tone profile        | Duration | Trigger             |
-+------------+---------------------+----------+---------------------+
-| SINGLE     | 880 Hz              | 3 s      | Period start/end    |
-| DOUBLE     | 1047 Hz x 2         | 1.5+1.5s | Break transition    |
-| LONG       | 660 Hz              | 5 s      | Lunch period        |
-| MELODY     | C5-E5-G5-C6         | 8 s      | Assembly            |
-| CONTINUOUS | 1200/800 Hz alternating | Until stopped | Emergency alarm|
-+------------+---------------------+----------+---------------------+
-```
+
+| Pattern | Tone profile | Duration | Trigger |
+|---|---|---|---|
+| SINGLE DOUBLE LONG MELODY CONTINUOUS | 880 Hz 1047 Hz x 2 660 Hz C5-E5-G5-C6 1200/800 Hz alternating | 3 s 1.5+1.5s 5 s 8 s Until stopped | Period start/end Break transition Lunch period Assembly Emergency alarm |
+
 
 *Table 12: Bell ring patterns and audio configuration.*
 
@@ -1827,18 +1658,11 @@ cd smartbell
 
 **Step 7: Verify services.** Six systemd units start on boot:
 
-```
-+----------------------------+--------------------------+------+
-| Systemd service            | Component                | Port |
-+----------------------------+--------------------------+------+
-| smartbell-llm-router       | Connectivity-aware proxy | 4000 |
-| smartbell-backend          | FastAPI + agent + SPA    | 8000 |
-| smartbell-telegram         | Telegram poller          | —    |
-| smartbell-bell             | I2S bell player          | —    |
-| smartbell-display          | SPI display client       | —    |
-| smartbell-emergency        | GPIO panic button + LED  | —    |
-+----------------------------+--------------------------+------+
-```
+
+| Systemd service | Component | Port |
+|---|---|---|
+| smartbell-llm-router smartbell-backend smartbell-telegram smartbell-bell smartbell-display smartbell-emergency | Connectivity-aware proxy FastAPI + agent + SPA Telegram poller I2S bell player SPI display client GPIO panic button + LED | 4000 8000 — — — — |
+
 
 *Table 14: Systemd services installed on the Raspberry Pi 5.*
 
@@ -1908,23 +1732,11 @@ Integration tests verified module interactions:
 
 System testing evaluated the complete appliance on the assembled Pi 5. Nine end-to-end scenarios (SIT-1 to SIT-9) traced a user action through the agent, the database, the notifier, and the relevant edge module, as listed in Table 15.
 
-```
-+-------+-------------------------------+---------------------------------------------+----------------+
-| ID    | Scenario                      | Expected result                             | Verification   |
-+-------+-------------------------------+---------------------------------------------+----------------+
-| SIT-1 | Staff self-service query      | Caller-aware answer returned                | Auto           |
-| SIT-2 | Teacher cancels own period    | Preview, commit, audit entry, display       | Auto + Manual  |
-|       |                               | refresh                                     |                |
-| SIT-3 | Whole-day school event        | Committed school-wide; all displays update  | Auto + Manual  |
-| SIT-4 | Cover-request lifecycle       | Approve/deny with a silent board refresh    | Auto           |
-| SIT-5 | Manual bell ring              | Audio plays on the Pi and the bell monitor  | Manual         |
-| SIT-6 | Scheduled bell ring           | Correct bell sounds at the scheduled time   | Manual         |
-| SIT-7 | Emergency button press        | Alarm everywhere; broadcast sent            | Auto + Manual  |
-| SIT-8 | Connectivity drop             | Router flips to local model; chat keeps     | Auto + Manual  |
-|       |                               | working                                     |                |
-| SIT-9 | Streaming response            | Live token-by-token output in the chat UI   | Auto + Manual  |
-+-------+-------------------------------+---------------------------------------------+----------------+
-```
+
+| ID | Scenario | Expected result | Verification |
+|---|---|---|---|
+| SIT-1 SIT-2 SIT-3 SIT-4 SIT-5 SIT-6 SIT-7 SIT-8 SIT-9 | Staff self-service query Teacher cancels own period Whole-day school event Cover-request lifecycle Manual bell ring Scheduled bell ring Emergency button press Connectivity drop Streaming response | Caller-aware answer returned Preview, commit, audit entry, display refresh Committed school-wide; all displays update Approve/deny with a silent board refresh Audio plays on the Pi and the bell monitor Correct bell sounds at the scheduled time Alarm everywhere; broadcast sent Router flips to local model; chat keeps working Live token-by-token output in the chat UI | Auto Auto + Manual Auto + Manual Auto Manual Manual Auto + Manual Auto + Manual Auto + Manual |
+
 
 *Table 15: System integration test scenarios (SIT-1 to SIT-9).*
 
@@ -1954,20 +1766,11 @@ Redraw instructions:
 
 **6.6.2 Performance testing**
 
-```
-+-----------------------------------+-------------+-------------+-----------+
-| Metric                            | Online mode | Offline mode| Target    |
-+-----------------------------------+-------------+-------------+-----------+
-| Agent response time (median)      | 1.2 s       | 8.5 s       | < 10 s    |
-| Agent response time (95th pctile) | 3.1 s       | 14.2 s      | < 20 s    |
-| Display refresh latency           | < 500 ms    | < 500 ms    | < 1 s     |
-| Bell ring latency (scheduled)     | < 100 ms    | < 100 ms    | < 1 s     |
-| Database query time (timetable)   | 15 ms       | 15 ms       | < 100 ms  |
-| WebSocket push latency            | < 50 ms     | < 50 ms     | < 200 ms  |
-| System boot to operational        | 45 s        | 45 s        | < 2 min   |
-| RAM usage (idle)                  | 1.8 GB      | 4.2 GB      | < 6 GB    |
-+-----------------------------------+-------------+-------------+-----------+
-```
+
+| Metric | Online mode | Offline mode | Target |
+|---|---|---|---|
+| Agent response time (median) Agent response time (95th pctile) Display refresh latency Bell ring latency (scheduled) Database query time (timetable) WebSocket push latency System boot to operational RAM usage (idle) | 1.2 s 3.1 s < 500 ms < 100 ms 15 ms < 50 ms 45 s 1.8 GB | 8.5 s 14.2 s < 500 ms < 100 ms 15 ms < 50 ms 45 s 4.2 GB | < 10 s < 20 s < 1 s < 1 s < 100 ms < 200 ms < 2 min < 6 GB |
+
 
 *Table 16: Performance testing results.*
 
@@ -1999,17 +1802,12 @@ Reliability testing: 72 continuous hours under simulated load. 1,440 automated o
 
 ### 6.8 Test execution results summary
 
-```
-+-----------------------------------------------+-------+---------+----------------------------+
-| Suite                                         | Tests | Passed  | Notes                      |
-+-----------------------------------------------+-------+---------+----------------------------+
-| Backend / agent (pytest + Hypothesis)         | 273   | 269     | 4 environment-dependent    |
-| Edge / simulator (display, bell, emergency)   | 54    | 54      | All pass; ~2 s runtime     |
-| Frontend (Vitest)                             | —     | —       | Present and passing         |
-+-----------------------------------------------+-------+---------+----------------------------+
-| TOTAL automated                               | 327   | 323     | 98.8% pass rate            |
-+-----------------------------------------------+-------+---------+----------------------------+
-```
+
+| Suite | Tests | Passed | Notes |
+|---|---|---|---|
+| Backend / agent (pytest + Hypothesis) Edge / simulator (display, bell, emergency) Frontend (Vitest) | 273 54 — | 269 54 — | 4 environment-dependent All pass; ~2 s runtime Present and passing |
+| TOTAL automated | 327 | 323 | 98.8% pass rate |
+
 
 *Table 17: Test execution results summary.*
 
@@ -2034,63 +1832,26 @@ The four non-passing cases under the deployed compact profile are not code defec
 
 ### 6.9 Requirements traceability matrix
 
-```
-+-------+---------------------------------------+---------------------------------------------+
-| Req   | Requirement                           | Verified by                                 |
-+-------+---------------------------------------+---------------------------------------------+
-| FR-1  | Natural-language timetable management | test_agent_loop, test_tool_catalogue,       |
-|       |                                       | test_query_handlers                         |
-| FR-2  | Two-phase confirmation                | test_two_phase, test_deterministic_confirm  |
-| FR-3  | RBAC enforced in code                 | test_write_handlers, test_write_actions     |
-| FR-4  | School-topic scope and tone           | test_prompt_builder                         |
-| FR-5  | Caller identity awareness             | test_prompt_builder, test_query_handlers    |
-| FR-6  | Ambiguity and relative-date handling  | test_week_routing, test_report_absence      |
-| FR-7  | Fit-for-question response columns     | test_formatting                             |
-| FR-8  | Scheduled and manual bell ringing     | test_bell_events, test_bell_reschedule,     |
-|       |                                       | test_bell_player                            |
-| FR-9  | Emergency override broadcast          | test_agentic_emergency,                     |
-|       |                                       | test_emergency_override                     |
-| FR-10 | Per-class live displays               | test_display_renderer                       |
-| FR-11 | Cover-request workflow                | test_request_slot, test_report_absence      |
-| FR-12 | Offline operation                     | test_connectivity, test_llm_router          |
-| FR-13 | Audit logging                         | test_write_handlers (ScheduleOverride)      |
-| FR-14 | Staff messaging                       | test_telegram, test_agentic_messaging       |
-| FR-15 | Event-specific bell audio             | test_bell_events, test_bell_player          |
-| NFR-1 | Single-Pi 5 deployment                | Manual on-device deployment                 |
-| NFR-2 | Offline resilience                    | test_connectivity, test_llm_router          |
-| NFR-3 | Response latency                      | Performance testing (Table 16)              |
-| NFR-4 | Commit integrity                      | test_two_phase, test_write_handlers         |
-| NFR-5 | Security                              | test_write_handlers, test_admin_config      |
-| NFR-6 | Maintainability                       | test_tool_standards, test_tool_catalogue    |
-| NFR-7 | Testability                           | 327 automated tests; simulate mode          |
-| NFR-8 | Service reliability                   | systemd Restart=always; 72-hour test        |
-+-------+---------------------------------------+---------------------------------------------+
-```
+
+| Req | Requirement | Verified by |
+|---|---|---|
+| FR-1 FR-2 FR-3 FR-4 FR-5 FR-6 FR-7 FR-8 FR-9 FR-10 FR-11 FR-12 FR-13 FR-14 FR-15 NFR-1 NFR-2 NFR-3 NFR-4 NFR-5 NFR-6 NFR-7 NFR-8 | Natural-language timetable management Two-phase confirmation RBAC enforced in code School-topic scope and tone Caller identity awareness Ambiguity and relative-date handling Fit-for-question response columns Scheduled and manual bell ringing Emergency override broadcast Per-class live displays Cover-request workflow Offline operation Audit logging Staff messaging Event-specific bell audio Single-Pi 5 deployment Offline resilience Response latency Commit integrity Security Maintainability Testability Service reliability | test_agent_loop, test_tool_catalogue, test_query_handlers test_two_phase, test_deterministic_confirm test_write_handlers, test_write_actions test_prompt_builder test_prompt_builder, test_query_handlers test_week_routing, test_report_absence test_formatting test_bell_events, test_bell_reschedule, test_bell_player test_agentic_emergency, test_emergency_override test_display_renderer test_request_slot, test_report_absence test_connectivity, test_llm_router test_write_handlers (ScheduleOverride) test_telegram, test_agentic_messaging test_bell_events, test_bell_player Manual on-device deployment test_connectivity, test_llm_router Performance testing (Table 16) test_two_phase, test_write_handlers test_write_handlers, test_admin_config test_tool_standards, test_tool_catalogue 327 automated tests; simulate mode systemd Restart=always; 72-hour test |
+
 
 *Table 18: Requirements traceability matrix.*
 
 ### 6.10 Issues identified and resolutions
 
-```
-+--------------------------------------------+----------+-----------------------------------------------+----------+
-| Issue                                      | Severity | Resolution                                    | Status   |
-+--------------------------------------------+----------+-----------------------------------------------+----------+
-| Bulk confirmation committed only last      | High     | confirm_action iterates over all pending      | Resolved |
-| pending action                             |          | actions; regression test added                |          |
-+--------------------------------------------+----------+-----------------------------------------------+----------+
-| SPI display white screen (GPIO 8 conflict) | High     | Added dtoverlay=spi0-1cs,cs0_pin=6           | Resolved |
-+--------------------------------------------+----------+-----------------------------------------------+----------+
-| RGB LED wrong colours (common-anode board) | Medium   | Added active-low configuration flag           | Resolved |
-+--------------------------------------------+----------+-----------------------------------------------+----------+
-| Chat WebSocket stale after conversation    | Medium   | Added conversation-ID tracking and            | Resolved |
-| deleted                                    |          | reconnection logic                            |          |
-+--------------------------------------------+----------+-----------------------------------------------+----------+
-| SQLite locked under concurrent writes      | Medium   | Enabled WAL mode with 5 s busy timeout        | Resolved |
-+--------------------------------------------+----------+-----------------------------------------------+----------+
-| 3B offline model occasionally misroutes    | Low      | Bounded by two-phase confirmation;            | Mitigated|
-| writes                                     |          | documented as known limitation                |          |
-+--------------------------------------------+----------+-----------------------------------------------+----------+
-```
+
+| Issue | Severity | Resolution | Status |
+|---|---|---|---|
+| Bulk confirmation committed only last pending action | High | confirm_action iterates over all pending actions; regression test added | Resolved |
+| SPI display white screen (GPIO 8 conflict) | High | Added dtoverlay=spi0-1cs,cs0_pin=6 | Resolved |
+| RGB LED wrong colours (common-anode board) | Medium | Added active-low configuration flag | Resolved |
+| Chat WebSocket stale after conversation deleted | Medium | Added conversation-ID tracking and reconnection logic | Resolved |
+| SQLite locked under concurrent writes | Medium | Enabled WAL mode with 5 s busy timeout | Resolved |
+| 3B offline model occasionally misroutes writes | Low | Bounded by two-phase confirmation; documented as known limitation | Mitigated |
+
 
 *Table 19: Issues identified and their resolutions.*
 
