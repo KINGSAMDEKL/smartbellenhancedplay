@@ -35,6 +35,16 @@ colour palette.
 | 25_chart_test_execution.drawio | Test-suite execution results (269/273, 54/54, 323/327) |
 | 26_chart_performance_log.drawio | Measured vs required latency, log scale (grouped bars) |
 | 27_chart_tone_envelopes.drawio | Schematic ADSR amplitude envelopes of the bell tones |
+| 28_flowchart_router.drawio | Connectivity-aware router flowchart (probe hysteresis + request failover) |
+| 29_flowchart_agent_loop.drawio | Agentic tool-calling loop flowchart (two-phase, 14-iteration cap) |
+| 30_flowchart_bell_scheduler.drawio | Bell scheduler flowchart (schedule build + ring event) |
+| 31_flowchart_emergency.drawio | Emergency override flowchart (IDLE/ACTIVE/COOLDOWN, backend + local fallback) |
+| 32_flowchart_system_operational.drawio | System operational flowchart (boot to steady-state) |
+| 33_flowchart_full_system.drawio | Full system flowchart (end-to-end event lifecycle across all layers) |
+
+The print-ready compilation of every figure (each centred on its own A4 page, correct
+orientation, scaled to fit) is generated at `../SmartBell_figures_A4_allinone.drawio` by
+`../build_allinone.py`. Re-run that script after editing any source here to rebuild the book.
 
 All 27 figures are now archived here as editable draw.io sources. Open any file at
 [app.diagrams.net](https://app.diagrams.net) (File &rarr; Open) or with the draw.io
