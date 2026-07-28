@@ -1,0 +1,21 @@
+% ---- SmartBell FYP report: header includes ----
+\usepackage{fontspec}
+\setmainfont{TeX Gyre Termes}      % Times New Roman metric-compatible
+\usepackage{setspace}
+\onehalfspacing
+\usepackage{graphicx}
+\graphicspath{{figs/}{./}}
+\usepackage{titlesec}
+\titleformat{\chapter}[display]
+  {\normalfont\bfseries\filcenter}
+  {\Large CHAPTER \thechapter}{6pt}{\LARGE\MakeUppercase}
+\titlespacing*{\chapter}{0pt}{6pt}{22pt}
+\usepackage{caption}
+\captionsetup{labelfont=bf,font=small,skip=6pt}
+\usepackage{float}
+\setlength{\emergencystretch}{3em}
+% keep tables/figures from being pushed too aggressively
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\bottomfraction}{0.9}
+\renewcommand{\textfraction}{0.08}
+\renewcommand{\floatpagefraction}{0.7}
