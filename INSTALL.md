@@ -163,10 +163,19 @@ All units are `Restart=always` and enabled, so they auto-start on boot and
 recover from crashes. Reboot once after the first install so the hardware
 overlays load.
 
+The offline local LLM (llama.cpp + Qwen2.5-3B) is provisioned automatically by
+`deploy-pi.sh`, after the services are running — the build takes 10–20 min on a
+Pi 5 and the appliance is already usable (cloud-only) while it works. To skip it
+and stay cloud-only:
+
+```bash
+SKIP_LOCAL_LLM=1 bash deploy-pi.sh
+bash scripts/install_offline_model.sh          # provision it later
+```
+
 Optional extras:
 
 ```bash
-bash scripts/install_offline_model.sh          # local llama.cpp fallback (offline LLM)
 bash scripts/install_kiosk.sh "Form 1A"        # full-screen HDMI class display (disabled by default)
 ```
 
@@ -236,7 +245,10 @@ Notes:
   automatically (active → other online provider → local model).
 - If a provider is "online" but chat fails, the account is usually out of credits
   or rate-limited — switch providers or top up.
-- Optional offline fallback: `scripts/install_offline_model.sh` (Pi).
+- The offline local model is provisioned automatically (see §4 and §5), so
+  failover ends at a local answer rather than an error. It is only missing if
+  you passed `SKIP_LOCAL_LLM=1`; add it later with
+  `bash scripts/install_offline_model.sh`.
 
 ---
 

@@ -33,7 +33,19 @@ explicit model and falls back to a local llama.cpp 3B when offline.
 
 ## Tests
 - Backend/agent: from `backend/`, `DATABASE_URL="sqlite:///./smartbell.db"
-../.venv/bin/python -m pytest tests/ -q`.
+../.venv/bin/python -m pytest tests/ -q`. **303 collected; expect 299 passed /
+4 failed.** The 4 are a calendar dependency in the tests, not a defect: they
+target the *current* week's Monday, which the production past-date guard
+correctly refuses once that Monday has passed — so they fail when the suite runs
+on a weekend and pass on a weekday. Don't weaken the guard to make them green.
+- The agent safety layer has its own suites: `tests/test_rbac_gate.py` (16 — the
+centralized authorization gate, argument-sensitive escalation, denials audited
+as `REJECTED`), `tests/test_pending_action_ownership.py` (7 — a pending write is
+bound to its owner, one-shot commit, TTL) and
+`tests/test_prompt_memory_injection.py` (7 — memory injection + prompt budget).
+- Frontend: from `frontend/`, `npm run typecheck` (tsc --noEmit) and
+`npm run build` (vite). `npm run lint` does NOT work in this checkout (eslint
+isn't installed) — pre-existing, not worth chasing.
 - Edge modules: from repo root, `.venv/bin/python -m pytest tests/ -q`
 (simulator suite, no hardware).
 - `timeout` is NOT on macOS — use pytest-timeout's `--timeout=N`.
@@ -57,7 +69,7 @@ The router supports multiple providers: provider 1 = GROQ_* env; providers 2..6 
 ## Deployment & ops (Pi) — current
 - `bash scripts/install.sh` is fully self-contained: installs deps (incl. `swig` + `build-essential` for the lgpio wheel; `psycopg2-binary>=2.9.10` cp313 wheel), builds `.venv`, auto-generates `SECRET_KEY`, pre-seeds the DB, and **enables + starts all 6 services**. Only the LLM key is manual afterwards.
 - `scripts/router.env` is a systemd `EnvironmentFile`: plain `KEY=value`, **no `export`** prefix (an `export` line is ignored -> `All LLM backends unreachable` / 401). Multi-provider via `PROVIDERn_*`.
-- Optional offline model: `bash scripts/install_offline_model.sh` (builds llama.cpp, downloads the Qwen2.5-3B GGUF, points + enables `smartbell-llama-local`). The router fails over automatically when the cloud is unreachable.
+- Offline model is **provisioned by default** by both `deploy.sh` (dev) and `scripts/install.sh` (Pi, after services start) via `scripts/install_offline_model.sh` (builds llama.cpp — Metal on Apple Silicon, native CPU on Intel Mac and Linux/Pi — downloads the Qwen2.5-3B GGUF, points + enables `smartbell-llama-local`). Skip with `SKIP_LOCAL_LLM=1`. The router fails over automatically when the cloud is unreachable; without the local model that failover returns a 502 instead.
 - All 6 units are `Restart=always` + enabled -> auto-start on boot and auto-restart on crash.
 - **SQLite is the chosen DB** for the single-Pi appliance: WAL + `busy_timeout=5000` set per-connection in `db/session.py`. Never run two backends on one DB file. Postgres only for multi-host (`DATABASE_URL=postgresql+psycopg2://...`; driver already installed).
 - **Single active session**: login rotates `User.session_token` and embeds it as the JWT `sid`; `deps.get_current_user_optional` rejects an older token so that device 401s and `session_guard.js` bounces it to /login. Different accounts stay concurrent. The new User column is added via the startup column-ensure in `main.py`.

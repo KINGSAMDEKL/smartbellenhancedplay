@@ -104,8 +104,11 @@ def validate_teacher_action(
                 reason=f"I don't recognize the subject '{subject_code}'.",
             )
 
-    # ── Stage 1c: RBAC — assignment check (teachers only) ───────
-    if user.role == Role.TEACHER:
+    # ── Stage 1c: RBAC — assignment check (teachers + class teachers) ───────
+    # Teachers and CLASS_TEACHERs must be assigned to the subject/class they're
+    # modifying. CLASS_TEACHER is scoped to assigned classes only, not to every
+    # class in the school. Academic Master and above skip this check.
+    if user.role in (Role.TEACHER, Role.CLASS_TEACHER):
         assignment_filter = and_(
             TeachingAssignment.teacher_id == user.id,
             TeachingAssignment.class_id == school_class.id,
@@ -145,6 +148,8 @@ def validate_teacher_action(
         entry_filter = and_(entry_filter, TimetableEntry.period_number == period_number)
     if subject:
         entry_filter = and_(entry_filter, TimetableEntry.subject_id == subject.id)
+    # Teachers (rank 1) are further scoped to their own teacher_id in the entry.
+    # CLASS_TEACHER (rank 2) sees all periods for assigned classes, not just own-taught.
     if user.role == Role.TEACHER:
         entry_filter = and_(entry_filter, TimetableEntry.teacher_id == user.id)
 

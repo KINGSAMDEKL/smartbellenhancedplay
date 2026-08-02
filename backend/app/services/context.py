@@ -29,9 +29,16 @@ from sqlalchemy.orm import Session
 from app.core.config import settings
 from app.models.db_models import SchoolClass, Subject, TeachingAssignment, User
 from app.models.enums import Role
+from app.services import agent_memory
 
 # Hard system-prompt budget (R3.6).
 MAX_PROMPT_TOKENS = 1200
+
+# Caps on the injected memory/reminder sections so a large store cannot crowd
+# out the mandatory identity/permission/contract core.
+MAX_MEMORY_ITEMS = 8
+MAX_REMINDER_ITEMS = 5
+MAX_MEMORY_VALUE_CHARS = 120
 
 _DAY_NAMES = [
     "Monday",
@@ -151,8 +158,9 @@ def build_system_prompt(db: Session, user: User, *, now: datetime | None = None)
         "own periods), ask which class — never default to one like Form 1A.\n"
         "- Lead with a one-sentence answer first, then show multiple rows as a clean, "
         "stylish markdown table; never reply with a bare table.\n"
-        "- You have NO memory of schedules — to answer, call the matching tool and "
+        "- You have NO memory of SCHEDULE DATA — to answer, call the matching tool and "
         "present ONLY the data it returns this turn; never invent or recall periods/times. "
+        "(Any REMEMBERED / OPEN ITEMS below are the exception — use them directly.) "
         "Format the returned rows into a markdown table yourself. Never say you cannot "
         "fetch data or ask permission.\n"
         "- Only THIS week and NEXT week exist. You cannot see or change a day that "
@@ -169,45 +177,66 @@ def build_system_prompt(db: Session, user: User, *, now: datetime | None = None)
         "confirmation is enforced by the system, not by this instruction."
     )
 
-    core = "\n\n".join([identity, permissions, contract])
-
-    # ---- Optional sections (appended only if they fit) -----------------
+    # The weekend rule is part of the MANDATORY core, not an optional section.
+    # It costs ~15 tokens and prevents a whole class of wrong-day writes ("cancel
+    # period 3 today" on a Sunday), so it must never lose a budget contest to an
+    # optional block like examples or remembered facts.
     weekend_text = (
         "WEEKEND: Before changing 'today', ask which weekday (Mon–Fri)."
         if is_weekend
         else ""
     )
 
+    core_parts = [identity, permissions, contract]
+    if weekend_text:
+        core_parts.append(weekend_text)
+    core = "\n\n".join(core_parts)
+
+    # ---- Optional sections (appended only if they fit) -----------------
     examples_text = _examples_block()
 
     assignments_text = _assignments_block(db, user)
 
+    # Persisted cross-session state. These are what make `remember` and
+    # `add_reminder` more than write-only tools.
+    memory_text = _memory_block(db, user)
+    reminders_text = _reminders_block(db, user)
+
     # Assemble in reading order, then trim if over budget. Trim order
-    # (R3.4/R3.7): weekend rule → teaching-assignment list → examples.
-    include_weekend = bool(weekend_text)
+    # (R3.4/R3.7): teaching-assignment list → examples → reminders → memory.
+    # Memory is trimmed last because a dropped fact makes the agent re-ask
+    # something the user already told it, whereas the examples only shape
+    # formatting. The weekend rule is in the core and is never trimmed.
     include_examples = bool(examples_text)
     include_assignments = bool(assignments_text)
+    include_memory = bool(memory_text)
+    include_reminders = bool(reminders_text)
 
     def assemble() -> str:
         parts = [core]
-        if include_weekend:
-            parts.append(weekend_text)
         if include_examples:
             parts.append(examples_text)
         if include_assignments:
             parts.append(assignments_text)
+        if include_memory:
+            parts.append(memory_text)
+        if include_reminders:
+            parts.append(reminders_text)
         return "\n\n".join(parts).strip()
 
     prompt = assemble()
     # Drop in trim order until within budget.
-    if estimate_tokens(prompt) > MAX_PROMPT_TOKENS and include_weekend:
-        include_weekend = False
-        prompt = assemble()
     if estimate_tokens(prompt) > MAX_PROMPT_TOKENS and include_assignments:
         include_assignments = False
         prompt = assemble()
     if estimate_tokens(prompt) > MAX_PROMPT_TOKENS and include_examples:
         include_examples = False
+        prompt = assemble()
+    if estimate_tokens(prompt) > MAX_PROMPT_TOKENS and include_reminders:
+        include_reminders = False
+        prompt = assemble()
+    if estimate_tokens(prompt) > MAX_PROMPT_TOKENS and include_memory:
+        include_memory = False
         prompt = assemble()
 
     return prompt
@@ -236,6 +265,78 @@ def _examples_block() -> str:
         'notify_class(class_name="Form 2C", message="Running late", type="late")\n'
         '- "Cancel assembly today" → school_event(event_type="cancel_assembly")'
     )
+
+
+def _memory_block(db: Session, user: User) -> str:
+    """Persisted memories for this user, plus school-wide ones, or empty string.
+
+    Without this the ``remember`` tool is write-only: a fact stored in one chat is
+    invisible in the next unless the model happens to call ``recall`` with the
+    exact key it never saw. Injecting the stored facts here is what makes memory
+    actually persist across sessions.
+
+    School-scoped memories come first (they apply to everyone), then the user's
+    own. Capped so a large store cannot crowd out the mandatory core.
+    """
+    try:
+        school = agent_memory.recall(db, scope="school").get("memories") or []
+        personal = (
+            agent_memory.recall(db, user_id=user.id, scope="user").get("memories") or []
+            if user.id is not None
+            else []
+        )
+    except Exception:
+        # Memory is an enhancement, never a hard dependency of the prompt.
+        return ""
+    rows = list(school) + list(personal)
+    if not rows:
+        return ""
+    lines = [
+        f"{m['key']}: {_clip(m['value'], MAX_MEMORY_VALUE_CHARS)}"
+        for m in rows[:MAX_MEMORY_ITEMS]
+        if m.get("key") and m.get("value")
+    ]
+    if not lines:
+        return ""
+    return (
+        "REMEMBERED (facts you saved earlier — use them, do not re-ask):\n- "
+        + "\n- ".join(lines)
+    )
+
+
+def _reminders_block(db: Session, user: User) -> str:
+    """The user's open reminders, or empty string.
+
+    Same rationale as ``_memory_block``: ``add_reminder`` is pointless if the open
+    items are never surfaced back to the model in a later session.
+    """
+    if user.id is None:
+        return ""
+    try:
+        items = agent_memory.list_reminders(db, user_id=user.id).get("reminders") or []
+    except Exception:
+        return ""
+    if not items:
+        return ""
+    lines = []
+    for r in items[:MAX_REMINDER_ITEMS]:
+        text = _clip(r.get("text") or "", MAX_MEMORY_VALUE_CHARS)
+        if not text:
+            continue
+        due = (r.get("due_at") or "")[:10]
+        lines.append(f"{text} (due {due})" if due else text)
+    if not lines:
+        return ""
+    return (
+        "OPEN ITEMS (mention only if relevant; mark done when the user says so):\n- "
+        + "\n- ".join(lines)
+    )
+
+
+def _clip(text: str, limit: int) -> str:
+    """Collapse whitespace and truncate to ``limit`` chars for prompt safety."""
+    flat = " ".join((text or "").split())
+    return flat if len(flat) <= limit else flat[: limit - 1] + "…"
 
 
 def _assignments_block(db: Session, user: User) -> str:

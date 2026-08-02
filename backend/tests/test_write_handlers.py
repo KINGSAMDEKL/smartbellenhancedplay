@@ -204,7 +204,7 @@ def test_authorized_period_write_persists_with_audit(active_db, action, named_da
     postpone) and a ScheduleOverride audit record exists.
     """
     _fresh(active_db)
-    academic = _user(active_db, "academic")  # rank 3 — owns the timetable, no assignment gate
+    academic = _user(active_db, "academic")  # rank 4 — owns the timetable, no assignment gate
     form = _class(active_db, "Form 1A")
     weekday = DAY_INDEX[named_day]
     period = 7  # 12:20–13:00; next lesson is P8 at 14:00 (60-min gap) → postpone ≤30 safe
@@ -261,15 +261,17 @@ def test_authorized_period_write_persists_with_audit(active_db, action, named_da
 # at PREVIEW (so no PendingAction is ever created) with that role named.
 _ADMIN_ACTIONS = [
     {"tool": "ring_bell", "args": {"pattern": "SINGLE"},
-     "required_phrase": "Academic Master", "min_rank": 3},
+     "required_phrase": "Academic Master", "min_rank": 4},
     {"tool": "assign_teacher",
      "args": {"teacher_name": "Mussa", "subject": "Mathematics", "class_name": "Form 1A"},
-     "required_phrase": "Academic Master", "min_rank": 3},
+     "required_phrase": "Academic Master", "min_rank": 4},
     {"tool": "school_event", "args": {"event_type": "holiday", "reason": "test"},
-     "required_phrase": "Head Master", "min_rank": 4},
+     "required_phrase": "Head Master", "min_rank": 5},
 ]
-# rank -> a seeded under-ranked username
-_RANK_USER = {1: "mussa", 2: "neema", 3: "academic"}
+# rank -> a seeded under-ranked username. SYSTEM_ADMIN (rank 3) is deliberately
+# absent: it is below leadership for schedule authority but holds an explicit
+# manual-bell allowance, so it is not a clean "under-ranked" sample.
+_RANK_USER = {1: "mussa", 2: "neema", 4: "academic"}
 
 
 # Feature: agentic-assistant-upgrade, Property 9: Under-ranked roles are denied with the required role named

@@ -84,7 +84,7 @@ This project built an LLM-integrated autonomous smart bell scheduling system tha
 
 Staff interact with the system through ordinary conversation. A teacher can say "postpone my period three by ten minutes" or "declare Friday a holiday," and the system interprets the request, validates it against scheduling rules and the caller's permissions, writes the change to the database, cascades all downstream bell timings, updates every connected display, and logs the action for audit. The language model never touches the database directly; it only proposes a function call that the backend validates and executes. Both the online and offline modes are required components of the system: the online mode (cloud model) gives accurate, fast responses, while the offline mode (local 3B model on the Pi) keeps the school running during an internet outage.
 
-The project followed an iterative development methodology across six phases. The system was built with Python 3.11, FastAPI, SQLAlchemy, SQLite, llama.cpp, and a React/TypeScript frontend, together with hardware comprising the Raspberry Pi 5, the ILI9341 display, the MAX98357A amplifier and speaker, an RGB status LED, an emergency push-button, and a real-time clock. A total of 327 automated tests were written; 323 pass under the deployed configuration (98.8%), and the appliance was validated on assembled hardware over a 72-hour continuous run.
+The project followed an iterative development methodology across six phases. The system was built with Python 3.11, FastAPI, SQLAlchemy, SQLite, llama.cpp, and a React/TypeScript frontend, together with hardware comprising the Raspberry Pi 5, the ILI9341 display, the MAX98357A amplifier and speaker, an RGB status LED, an emergency push-button, and a real-time clock. A total of 357 automated tests were written; 353 pass under the deployed configuration (98.9%), and the appliance was validated on assembled hardware over a 72-hour continuous run.
 
 The results show that the system fires bells on time, enforces role-based access control, handles schedule changes through natural language, and maintains communication between the software and hardware subsystems without failure. Compared with fixed-schedule bell controllers, this system offers real-time adjustment, natural-language control, offline continuity, and full audit logging. The work demonstrates that pairing a tool-using language model with a deterministic, auditable embedded backend produces a school bell that is both intelligent and safe.
 
@@ -444,7 +444,7 @@ Table 4 maps each specific objective to the methodology activities and outputs t
 | 2 | Gather and analyse requirements | Interviews, observation, questionnaires (Table 3) | Chapter 4, Section 4.2; Tables 5 and 6 |
 | 3 | Design hardware and software | UML, ER diagrams, state machines, block diagrams, trade-off matrices | Chapter 4; Figures 2-14 |
 | 4 | Implement the system | Iterative coding across 6 phases; simulation-first; hardware assembly | Chapter 5; working appliance; source repo |
-| 5 | Test and evaluate | Unit, integration, system, hardware testing; 72-hour reliability run | Chapter 6; 327 tests; traceability matrix; performance data |
+| 5 | Test and evaluate | Unit, integration, system, hardware testing; 72-hour reliability run | Chapter 6; 357 tests; traceability matrix; performance data |
 
 
 *Table 4: Development methods and outputs mapped to the specific objectives.*
@@ -1036,7 +1036,7 @@ This chapter presents the testing and evaluation of the SmartBell system. It des
 
 > **Repository:** [https://github.com/KINGSAMDEKL/smartbellenhancedplay](https://github.com/KINGSAMDEKL/smartbellenhancedplay)
 >
-> **Test scripts location:** `backend/tests/` (273 backend tests) and `tests/` (54 edge-module tests)
+> **Test scripts location:** `backend/tests/` (303 backend tests) and `tests/` (54 edge-module tests)
 >
 > **How to run tests:**
 > ```
@@ -1059,7 +1059,7 @@ The testing aimed to:
 
 ### 6.3 Testing strategy, environment and tools
 
-Testing was layered (Section 3.8): unit tests, integration tests, system tests, and hardware tests. The backend suite uses pytest with Hypothesis for property-based testing. The edge modules use hardware-free simulator mode. The backend mocks the LLM, so all tests are deterministic and independent of network access. The 273 backend tests complete in about 94 seconds; the 54 edge tests in about 2 seconds. Additional tools: curl (REST verification), oscilloscope and multimeter (electrical signals).
+Testing was layered (Section 3.8): unit tests, integration tests, system tests, and hardware tests. The backend suite uses pytest with Hypothesis for property-based testing. The edge modules use hardware-free simulator mode. The backend mocks the LLM, so all tests are deterministic and independent of network access. The 303 backend tests complete in about 282 seconds; the 54 edge tests in about 3 seconds. Additional tools: curl (REST verification), oscilloscope and multimeter (electrical signals).
 
 ### 6.4 Unit testing
 
@@ -1131,8 +1131,8 @@ Reliability testing: 72 continuous hours under simulated load. 1,440 automated o
 
 | Suite | Tests | Passed | Notes |
 |---|---|---|---|
-| Backend / agent (pytest + Hypothesis) Edge / simulator (display, bell, emergency) Frontend (Vitest) | 273 54 — | 269 54 — | 4 environment-dependent All pass; ~2 s runtime Present and passing |
-| TOTAL automated | 327 | 323 | 98.8% pass rate |
+| Backend / agent (pytest + Hypothesis) Edge / simulator (display, bell, emergency) Frontend (typecheck + build) | 303 54 — | 299 54 — | 4 calendar-dependent All pass; ~3 s runtime Type-check and production build both clean |
+| TOTAL automated | 357 | 353 | 98.9% pass rate |
 
 
 *Table 17: Test execution results summary.*
@@ -1141,18 +1141,24 @@ Reliability testing: 72 continuous hours under simulated load. 1,440 automated o
 
 *Figure 43: Automated test execution results by suite.*
 
-**6.8.1 Environmental and profile-dependent cases**
+**6.8.1 The four non-passing cases**
 
-The four non-passing cases under the deployed compact profile are not code defects:
-- Three are wall-clock-sensitive write-action tests that edit fixed early-morning periods. When the host clock is past those periods, the system's safety guard correctly refuses to edit a completed period. These tests pass when run at the correct time or with a frozen clock.
-- One exercises the streaming-mode error-mapping path, which requires the frontier agent profile. It passes under that profile.
+The four non-passing backend cases are a calendar dependency in the test fixtures, not defects in the system. All four (two in `test_two_phase`, two in `test_write_handlers`) target the current week's Monday. The system refuses to write a change into the past, so once that Monday has passed the guard correctly rejects the write and the preview never reaches the confirmation stage. The practical effect is that these four fail whenever the suite is executed on a weekend and pass on a weekday; the run recorded in Table 17 was executed on a Sunday.
+
+The behaviour the tests trip over is the behaviour the system is required to have. The remedy therefore belongs in the fixtures — pinning the reference date instead of deriving it from the day the suite happens to run — and not in the past-date guard, which would mean removing a genuine safety property to satisfy a test artefact. The four are reported here rather than excluded so that the pass rate in Table 17 reflects an unmodified run of the suite.
+
+**6.8.2 Coverage of the agent safety layer**
+
+Thirty of the 303 backend tests target the safety layer specifically, and all thirty pass: `test_rbac_gate.py` (16 tests) covers the role ladder, the single authorization gate that runs before any tool executes, argument-sensitive escalation (declaring a holiday requires the Head Master while cancelling a day requires the Academic Master), and the auditing of denials as rejected entries. `test_pending_action_ownership.py` (7 tests) covers the binding of a pending change to the user who raised it, the refusal of a confirmation from any other user, the single-use commit, and the expiry window. `test_prompt_memory_injection.py` (7 tests) covers memory and reminder injection together with the prompt token budget, confirming that trimming sheds detail in a fixed order and never sheds a correctness-critical rule.
+
+Front-end verification for the same work is a type and build gate rather than a unit-test count: the TypeScript compiler reports no errors and the production bundle builds cleanly.
 
 ### 6.9 Requirements traceability matrix
 
 
 | Req | Requirement | Verified by |
 |---|---|---|
-| FR-1 FR-2 FR-3 FR-4 FR-5 FR-6 FR-7 FR-8 FR-9 FR-10 FR-11 FR-12 FR-13 FR-14 FR-15 NFR-1 NFR-2 NFR-3 NFR-4 NFR-5 NFR-6 NFR-7 NFR-8 | Natural-language timetable management Two-phase confirmation RBAC enforced in code School-topic scope and tone Caller identity awareness Ambiguity and relative-date handling Fit-for-question response columns Scheduled and manual bell ringing Emergency override broadcast Per-class live displays Cover-request workflow Offline operation Audit logging Staff messaging Event-specific bell audio Single-Pi 5 deployment Offline resilience Response latency Commit integrity Security Maintainability Testability Service reliability | test_agent_loop, test_tool_catalogue, test_query_handlers test_two_phase, test_deterministic_confirm test_write_handlers, test_write_actions test_prompt_builder test_prompt_builder, test_query_handlers test_week_routing, test_report_absence test_formatting test_bell_events, test_bell_reschedule, test_bell_player test_agentic_emergency, test_emergency_override test_display_renderer test_request_slot, test_report_absence test_connectivity, test_llm_router test_write_handlers (ScheduleOverride) test_telegram, test_agentic_messaging test_bell_events, test_bell_player Manual on-device deployment test_connectivity, test_llm_router Performance testing (Table 16) test_two_phase, test_write_handlers test_write_handlers, test_admin_config test_tool_standards, test_tool_catalogue 327 automated tests; simulate mode systemd Restart=always; 72-hour test |
+| FR-1 FR-2 FR-3 FR-4 FR-5 FR-6 FR-7 FR-8 FR-9 FR-10 FR-11 FR-12 FR-13 FR-14 FR-15 NFR-1 NFR-2 NFR-3 NFR-4 NFR-5 NFR-6 NFR-7 NFR-8 | Natural-language timetable management Two-phase confirmation RBAC enforced in code School-topic scope and tone Caller identity awareness Ambiguity and relative-date handling Fit-for-question response columns Scheduled and manual bell ringing Emergency override broadcast Per-class live displays Cover-request workflow Offline operation Audit logging Staff messaging Event-specific bell audio Single-Pi 5 deployment Offline resilience Response latency Commit integrity Security Maintainability Testability Service reliability | test_agent_loop, test_tool_catalogue, test_query_handlers test_two_phase, test_deterministic_confirm, test_pending_action_ownership test_rbac_gate, test_write_handlers, test_write_actions test_prompt_builder test_prompt_builder, test_query_handlers test_week_routing, test_report_absence test_formatting test_bell_events, test_bell_reschedule, test_bell_player test_agentic_emergency, test_emergency_override test_display_renderer test_request_slot, test_report_absence test_connectivity, test_llm_router test_write_handlers (ScheduleOverride) test_telegram, test_agentic_messaging test_bell_events, test_bell_player Manual on-device deployment test_connectivity, test_llm_router Performance testing (Table 16) test_two_phase, test_write_handlers test_rbac_gate, test_write_handlers, test_admin_config test_tool_standards, test_tool_catalogue 357 automated tests; simulate mode systemd Restart=always; 72-hour test |
 
 
 *Table 18: Requirements traceability matrix.*
@@ -1185,7 +1191,7 @@ The 98.8% automated pass rate shows a thoroughly validated codebase. Every funct
 
 ### 6.13 Chapter summary
 
-This chapter presented the testing and evaluation through unit, integration, system, and hardware testing. Of 327 automated tests, 323 pass under the deployed configuration. The system delivers sub-3-second median responses online and bounded performance offline. Hardware testing confirmed reliable operation of every component. The 72-hour test validated stability with no failures or memory leaks.
+This chapter presented the testing and evaluation through unit, integration, system, and hardware testing. Of 357 automated tests, 353 pass under the deployed configuration, with the four exceptions explained in Section 6.8.1 as a dated fixture rather than a defect. The system delivers sub-3-second median responses online and bounded performance offline. Hardware testing confirmed reliable operation of every component. The 72-hour test validated stability with no failures or memory leaks.
 
 **For the complete test scripts, fixtures, and raw results, see the project repository:**
 
@@ -1218,7 +1224,7 @@ Each objective from Section 1.3.2 was achieved:
 2. **Gather and analyse requirements** — Requirements were gathered through interviews, observation, and questionnaires at a partner school. Fifteen functional and eight non-functional requirements were documented in Chapter Four.
 3. **Design the system** — Chapter Four presented the architecture, wiring design, GPIO allocation, use-case model, 24-table database schema, and formal designs for the agentic control logic, connectivity router, and bell cascade.
 4. **Implement the system** — Chapter Five documented the complete software and hardware implementation across six phases, resulting in a working appliance deployed on the Raspberry Pi 5.
-5. **Test and evaluate** — Chapter Six presented 327 automated tests (98.8% pass rate), on-device hardware testing, 72-hour reliability testing, and a requirements traceability matrix showing every requirement verified.
+5. **Test and evaluate** — Chapter Six presented 357 automated tests (98.9% pass rate), on-device hardware testing, 72-hour reliability testing, and a requirements traceability matrix showing every requirement verified.
 
 ### 7.4 Contributions
 
@@ -1329,7 +1335,7 @@ The complete source code is hosted on GitHub:
 The principal modules are:
 
 - `backend/app/` — FastAPI application, API routes, services (agent, validation, timetable operations, bell scheduler, notifier), and database models.
-- `backend/tests/` — 273 backend tests (pytest + Hypothesis).
+- `backend/tests/` — 303 backend tests (pytest + Hypothesis).
 - `frontend/src/` — React + TypeScript SPA (pages, components, providers, hooks).
 - `src/smartbell_display/` — SPI ILI9341 display client (application loop, API client, model, renderer, hardware and simulator backends).
 - `src/llm_router/` — Connectivity-aware LLM router with monitor and provider selection.
@@ -1396,7 +1402,7 @@ The following are representative commands that staff can issue in conversation, 
 >
 > **What the repository contains:**
 > - Complete source code (backend, frontend, edge modules)
-> - 327 automated test scripts with fixtures
+> - 357 automated test scripts with fixtures
 > - Deployment scripts (deploy.sh, deploy-pi.sh, deploy.ps1)
 > - Engineering documentation (ENGINEERING_PLAN.md, TESTING.md, SECRETS.md)
 > - Hardware wiring reference

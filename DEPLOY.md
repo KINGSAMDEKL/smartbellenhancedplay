@@ -63,7 +63,8 @@ token / proxy / relay (Admin → Messaging). No SSH editing required.
 > The Pi backend runs with `TELEGRAM_POLL_IN_PROCESS=false`, so the dedicated
 > `smartbell-telegram` service owns Telegram polling. After changing the
 > Telegram token/proxy in the UI, run `sudo systemctl restart smartbell-telegram`
-> (the UI reminds you). An optional offline model:
+> (the UI reminds you). The offline local model is provisioned automatically;
+> skip it with `SKIP_LOCAL_LLM=1`, or add it later with
 > `bash scripts/install_offline_model.sh`.
 
 ## Adding secrets & proxies afterward

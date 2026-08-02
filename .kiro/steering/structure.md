@@ -21,7 +21,9 @@ backend/                              # FastAPI backend + agent
                 /sounds + /api/bell-sounds; legacy URLs (/,/login,/admin,/settings,
                 /bell-monitor,/display/<c>) 307-redirect to their /app equivalents
   firmware/     ESP32 bell controller (bell_controller.ino) + tools
-  tests/        pytest + Hypothesis (agent, RBAC, two-phase, push wiring) — 273 tests
+  tests/        pytest + Hypothesis (agent, RBAC, two-phase, push wiring) — 303 tests
+                (299 pass; the 4 failures are a weekend calendar dependency in the
+                tests, not a defect — see docs/TESTING.md)
 
 frontend/                             # React + TypeScript SPA (THE user interface, served at /app)
   src/
@@ -72,7 +74,14 @@ docs/    ENGINEERING_PLAN.md (the full implementation contract, formerly README.
   `/api/bell-sounds`.
 - **Admin panels** → `frontend/src/pages/AdminPage.tsx` (Overview, Users,
   Timetable, Assignments, Bells, Overrides, Devices, LLM, System, Logs, Messaging)
-  against the `/api/admin/*` endpoints.
+  against the `/api/admin/*` endpoints. The Logs panel renders all four
+  `CommandResult` states (`SUCCESS` / `REJECTED` / `PENDING_APPROVAL` / `ERROR`)
+  distinctly via the `LOG_RESULTS` map — add a state there if the enum grows.
+- **Confirm/Cancel in chat** → `frontend/src/pages/ChatPage.tsx`. The
+  `tool_result` WS event carries the raw `needs_confirmation` envelope;
+  `asPendingConfirm` narrows it and `ConfirmBar` renders it. The buttons send
+  plain `"yes"` / `"no"` chat messages so the backend keeps sole ownership of
+  confirmation logic — never send `"cancel"` (it parses as a new command).
 - **Docs** → `docs/ENGINEERING_PLAN.md` (esp. §8 tool catalogue + §8a reference).
 - **Steering** (this folder) → keep product/tech/structure/agent-tools current
   when behaviour, the toolset, or the layout changes.

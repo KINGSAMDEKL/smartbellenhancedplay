@@ -6,6 +6,7 @@ import App from "./App";
 import { ThemeProvider } from "@/providers/theme";
 import { AuthProvider } from "@/providers/auth";
 import { ToastProvider } from "@/providers/toast";
+import { SettingsProvider } from "@/providers/settings";
 import "./index.css";
 
 const queryClient = new QueryClient({
@@ -20,9 +21,11 @@ ReactDOM.createRoot(document.getElementById("root")!).render(
       <ThemeProvider>
         <ToastProvider>
           <AuthProvider>
-            <BrowserRouter basename="/app">
-              <App />
-            </BrowserRouter>
+            <SettingsProvider>
+              <BrowserRouter basename="/app">
+                <App />
+              </BrowserRouter>
+            </SettingsProvider>
           </AuthProvider>
         </ToastProvider>
       </ThemeProvider>

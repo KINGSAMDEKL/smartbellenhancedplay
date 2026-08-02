@@ -43,6 +43,11 @@ backend/.hypothesis/
 src/llm_router/active_provider.json
 src/llm_router/providers.json
 
+# Offline local model — multi-GB GGUF weights, provisioned per install
+models/
+*.gguf
+*.gguf.part
+
 
 # Lint / type-check caches
 .ruff_cache/

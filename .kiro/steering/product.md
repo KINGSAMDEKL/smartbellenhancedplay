@@ -23,9 +23,19 @@ Academic Master+ does timetable-wide events; Head Master+ does holidays/closures
 - **Ask on ambiguity** ("which Form 1 class?"); resolve relative dates
   ("next Monday") automatically — never ask the user to restate a date.
 - **Two-phase writes** — every change previews first and commits only on an
-  explicit confirmation ("yes / ndiyo / sawa").
+  explicit confirmation ("yes / ndiyo / sawa"). In the web chat that preview
+  also appears as a **Confirm / Cancel** card stating that nothing has been
+  applied yet; the buttons send the same ordinary chat reply a user would type,
+  so both routes go through one server-side confirmation path.
+- **A confirmation belongs to the person who asked.** A pending change can only
+  be committed by the user who raised it, is consumed on first use, and expires
+  after five minutes, so nobody can confirm someone else's change and a stale
+  preview can't be applied to data that has since moved on.
 - **School-wide events are admin-only** (System Admin, Head Master, Academic
-  Master).
+  Master). Authorization is checked centrally before a tool runs, and a refusal
+  is recorded in the audit log as an explicit `REJECTED` entry rather than
+  disappearing — staff can see what was attempted and blocked, not just what
+  succeeded.
 - **Integrity** — never claim a change happened unless the tool committed it.
 
 ## Timetable domain rules staff expect the assistant to know

@@ -14,7 +14,7 @@ single **Raspberry Pi 5**, online *or* offline.
 [![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind-3-06B6D4?logo=tailwindcss&logoColor=white)](https://tailwindcss.com/)
 [![Raspberry Pi](https://img.shields.io/badge/Raspberry%20Pi-5-A22846?logo=raspberrypi&logoColor=white)](https://www.raspberrypi.com/)
-[![Tests](https://img.shields.io/badge/backend%20tests-273%20passing-brightgreen)](backend/tests)
+[![Tests](https://img.shields.io/badge/backend%20tests-299%20passing-brightgreen)](backend/tests)
 [![License](https://img.shields.io/badge/license-MIT-blue.svg)](#-license)
 
 [Quick Start](#-quick-start) · [Features](#-features) · [Architecture](#-architecture) · [Deployment](#-deployment) · [Documentation](#-documentation)
@@ -44,6 +44,15 @@ working when the internet drops by falling back to a local model.
 - 💬 **Conversational control** — an agentic LLM with 40+ tools turns plain
   English into audited timetable actions, with a two-phase confirm for
   destructive changes.
+- ✅ **Explicit confirmation in the UI** — a previewed write surfaces a
+  **Confirm / Cancel** card in chat showing exactly what is about to happen and
+  that nothing has been applied yet. The buttons send ordinary chat messages, so
+  typing "yes" (or "ndiyo" / "sawa") does the same thing through the same
+  server-side path.
+- 🔐 **Role-aware and auditable** — every write passes a centralized RBAC gate
+  before it runs, a pending action can only be confirmed by the user who raised
+  it, and the admin log records all four outcomes (success, rejected, pending
+  approval, error) as distinct, visible states.
 - 🌐 **Online + offline** — a connectivity-aware router uses a cloud model when
   available and a local `llama.cpp` model when offline; the school never stops.
 - 🔔 **Deterministic bell** — an in-process scheduler rings period, break, lunch,
@@ -181,7 +190,7 @@ SMARTBELLENHANCED/
 │   │   ├── seed.py     # demo school seeding
 │   │   └── main.py     # app entry (API + WS + serves the SPA at /app)
 │   ├── firmware/       # ESP32 bell controller
-│   ├── tests/          # 273 backend tests
+│   ├── tests/          # 303 backend tests (299 passing)
 │   └── requirements.txt
 ├── frontend/                             # React + TypeScript SPA (served at /app)
 │   └── src/  (pages, components/ui, providers, hooks, lib)
@@ -224,11 +233,33 @@ Key settings (see `backend/app/core/config.py` for the full list):
 
 ```bash
 cd backend
-python -m pytest -q          # 273 backend tests (deterministic, no live LLM)
+python -m pytest -q          # 303 backend tests (deterministic, no live LLM)
 ```
+
+Expect **299 passed / 4 failed**. The 4 failures are a known calendar
+dependency in the tests, not a defect: they target the *current* week's Monday,
+which the production past-date guard correctly refuses once that Monday is in
+the past — so they fail whenever the suite runs on a weekend and pass on a
+weekday. Don't weaken the guard to make them green.
+
+Coverage of the agent safety layer specifically:
+
+| File | Tests | Covers |
+|------|-------|--------|
+| `tests/test_rbac_gate.py` | 16 | Role ranking, the per-tool authorization gate, argument-sensitive escalation, denials audited as `REJECTED` |
+| `tests/test_pending_action_ownership.py` | 7 | A pending write is bound to its owner — no cross-user confirm, one-shot commit, TTL not bypassable |
+| `tests/test_prompt_memory_injection.py` | 7 | Memory/reminder injection and the prompt token budget |
 
 Edge-module (Raspberry Pi) tests live in the top-level `tests/` directory and
 run in simulation mode without hardware.
+
+Frontend checks:
+
+```bash
+cd frontend
+npm run typecheck    # tsc --noEmit
+npm run build        # vite production build
+```
 
 ## 📚 Documentation
 

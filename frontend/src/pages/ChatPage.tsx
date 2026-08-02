@@ -11,11 +11,15 @@ import {
   Bell,
   ChevronRight,
   ChevronDown,
+  ShieldAlert,
+  Check,
+  X,
 } from "lucide-react";
 import { api } from "@/lib/api";
 import type { ChatMessage, Conversation } from "@/lib/types";
 import { useAuth } from "@/providers/auth";
 import { useToast } from "@/providers/toast";
+import { useSettings } from "@/providers/settings";
 import { useWebSocket } from "@/hooks/useWebSocket";
 import { cn, initials } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -34,6 +38,27 @@ interface UiMessage {
   role: "user" | "assistant";
   content: string;
   tools?: ToolEvent[];
+}
+
+/**
+ * A write tool that previewed instead of committing. The backend returns a
+ * `needs_confirmation` envelope (nothing has been applied yet) and waits for the
+ * user to agree before `confirm_action` runs.
+ */
+interface PendingConfirm {
+  summary: string;
+  tool: string;
+}
+
+/** Narrow a raw `tool_result` payload to the two-phase preview envelope. */
+function asPendingConfirm(result: unknown): PendingConfirm | null {
+  if (!result || typeof result !== "object") return null;
+  const r = result as Record<string, unknown>;
+  if (r.status !== "needs_confirmation") return null;
+  return {
+    summary: typeof r.action_summary === "string" ? r.action_summary : "",
+    tool: typeof r.tool === "string" ? r.tool : "",
+  };
 }
 
 function MarkdownBubble({ content }: { content: string }) {
@@ -138,6 +163,51 @@ function ThinkingBubble({ label, tools }: { label: string; tools: ToolEvent[] })
   );
 }
 
+/**
+ * Confirm / cancel affordance for a previewed write.
+ *
+ * Both buttons send an ordinary chat message rather than a special protocol
+ * frame, so the server's existing affirmative-detection + pending-action path
+ * stays the single source of confirmation logic and the typed path ("yes") keeps
+ * being exercised. Cancel deliberately sends "no", never the word "cancel" —
+ * "cancel" reads as a fresh cancel-a-period command, not a decline.
+ */
+function ConfirmBar({
+  pending,
+  onConfirm,
+  onCancel,
+}: {
+  pending: PendingConfirm;
+  onConfirm: () => void;
+  onCancel: () => void;
+}) {
+  return (
+    <div className="flex gap-3 animate-fade-in">
+      <div className="h-8 w-8 shrink-0" aria-hidden />
+      <div className="max-w-[85%] rounded-2xl border border-warning/40 bg-warning/10 px-4 py-3">
+        <div className="flex items-center gap-2 text-xs font-medium text-warning">
+          <ShieldAlert className="h-3.5 w-3.5" />
+          Waiting for your confirmation
+        </div>
+        {pending.summary && (
+          <p className="mt-1.5 text-sm text-foreground">{pending.summary}</p>
+        )}
+        <p className="mt-1 text-xs text-muted-foreground">
+          Nothing has been applied yet.
+        </p>
+        <div className="mt-3 flex gap-2">
+          <Button size="sm" onClick={onConfirm}>
+            <Check className="h-4 w-4" /> Confirm
+          </Button>
+          <Button size="sm" variant="outline" onClick={onCancel}>
+            <X className="h-4 w-4" /> Cancel
+          </Button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 const SUGGESTIONS = [
   "What's my timetable today?",
   "Postpone my next class",
@@ -151,6 +221,7 @@ export default function ChatPage() {
   const qc = useQueryClient();
   const { user } = useAuth();
   const { push } = useToast();
+  const { settings } = useSettings();
 
   // First message for a brand-new chat. Set in handleSend right before we
   // navigate to /chat/:id; sent automatically once that conversation's socket
@@ -165,6 +236,7 @@ export default function ChatPage() {
   const [streaming, setStreaming] = useState(false);
   const [thinking, setThinking] = useState<string | null>(null);
   const [toolsLive, setToolsLive] = useState<ToolEvent[]>([]);
+  const [pendingConfirm, setPendingConfirm] = useState<PendingConfirm | null>(null);
   const streamRef = useRef("");
   const toolsRef = useRef<ToolEvent[]>([]);
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -175,6 +247,13 @@ export default function ChatPage() {
     queryFn: () => api.get<ChatMessage[]>(`/api/chat/${conversationId}/messages`),
     enabled: !!conversationId,
   });
+
+  // A preview belongs to the conversation it was raised in; switching away must
+  // not leave a Confirm button that would commit into the wrong thread. Keyed on
+  // the id alone so a background history refetch can't clear a live prompt.
+  useEffect(() => {
+    setPendingConfirm(null);
+  }, [conversationId]);
 
   useEffect(() => {
     if (!conversationId) {
@@ -202,7 +281,7 @@ export default function ChatPage() {
       scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: "smooth" });
     });
   };
-  useEffect(scrollToBottom, [messages, thinking, streaming]);
+  useEffect(scrollToBottom, [messages, thinking, streaming, pendingConfirm]);
 
   // Chat WebSocket for the active conversation.
   const { send, status } = useWebSocket(conversationId ? `/ws/chat/${conversationId}` : null, {
@@ -218,14 +297,25 @@ export default function ChatPage() {
           // Keep the label generic — the real tool is revealed only on click.
           setThinking("Working on it…");
           break;
-        case "tool_result":
+        case "tool_result": {
+          // A write tool that previewed instead of committing: surface the
+          // confirm/cancel affordance. Anything else is left to the model's prose,
+          // but a completed commit clears the affordance so it can't be re-clicked.
+          const preview = asPendingConfirm(data.result);
+          if (preview) setPendingConfirm(preview);
+          else if (data.tool === "confirm_action") setPendingConfirm(null);
           break;
+        }
         case "resume":
+          // Only stream token-by-token when the user wants it; otherwise skip
+          // straight to the full reply so the turn completes in one go.
+          if (!settings.stream_responses) return;
           streamRef.current = String(data.content || "");
           setStreaming(true);
           updateAssistantDraft();
           break;
         case "token":
+          if (!settings.stream_responses) return;
           streamRef.current += String(data.content || "");
           setStreaming(true);
           setThinking(null);
@@ -239,6 +329,7 @@ export default function ChatPage() {
           push({ kind: "error", message: String(data.content || "Something went wrong.") });
           setStreaming(false);
           setThinking(null);
+          setPendingConfirm(null);
           break;
       }
     },
@@ -308,6 +399,10 @@ export default function ChatPage() {
 
     toolsRef.current = [];
     setToolsLive([]);
+    // The next turn re-decides whether anything is awaiting confirmation, so the
+    // previous preview must not linger — whether this message confirms it,
+    // declines it, or changes the subject entirely.
+    setPendingConfirm(null);
 
     if (!conversationId) {
       // Brand-new chat: create it, show the message optimistically, and queue it
@@ -331,10 +426,11 @@ export default function ChatPage() {
   const stop = () => send({ type: "stop" });
 
   const onKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
-    if (e.key === "Enter" && !e.shiftKey) {
-      e.preventDefault();
-      handleSend();
-    }
+    // With "Send on Enter" off, Enter inserts a newline and Ctrl/Cmd+Enter sends.
+    if (e.key !== "Enter") return;
+    if (settings.send_on_enter ? e.shiftKey : !(e.metaKey || e.ctrlKey)) return;
+    e.preventDefault();
+    handleSend();
   };
 
   const empty = messages.length === 0;
@@ -407,7 +503,9 @@ export default function ChatPage() {
                     >
                       {m.role === "assistant" ? (
                         <>
-                          {m.tools && m.tools.length > 0 && <ToolDetails tools={m.tools} />}
+                          {settings.show_tool_calls && m.tools && m.tools.length > 0 && (
+                            <ToolDetails tools={m.tools} />
+                          )}
                           {m.content ? (
                             <MarkdownBubble content={m.content} />
                           ) : (
@@ -422,7 +520,17 @@ export default function ChatPage() {
                 ))}
 
                 {thinking && !streaming && (
-                  <ThinkingBubble label={thinking} tools={toolsLive} />
+                  <ThinkingBubble label={thinking} tools={settings.show_tool_calls ? toolsLive : []} />
+                )}
+
+                {/* Shown once the turn settles, so it sits under the model's own
+                    "shall I go ahead?" message rather than interrupting it. */}
+                {pendingConfirm && !streaming && !thinking && (
+                  <ConfirmBar
+                    pending={pendingConfirm}
+                    onConfirm={() => handleSend("yes")}
+                    onCancel={() => handleSend("no")}
+                  />
                 )}
               </div>
             )}
@@ -457,6 +565,10 @@ export default function ChatPage() {
           </div>
           <p className="mx-auto mt-1.5 max-w-3xl text-center text-[11px] text-muted-foreground">
             SmartBell can take real actions on your timetable — review before confirming.
+            {" · "}
+            {settings.send_on_enter
+              ? "Enter to send, Shift+Enter for a new line"
+              : "Ctrl/Cmd+Enter to send"}
           </p>
         </div>
       </div>

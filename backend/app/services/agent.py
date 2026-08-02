@@ -392,6 +392,8 @@ TOOL_DEFS: list[dict[str, Any]] = [
     {
         "name": "ring_bell",
         "kind": "write",
+        "min_rank": Role.ACADEMIC_MASTER,
+        "also_allow": (Role.SYSTEM_ADMIN,),
         "description": "Manually ring the school bell with a pattern.",
         "parameters": {
             "type": "object",
@@ -410,6 +412,9 @@ TOOL_DEFS: list[dict[str, Any]] = [
     {
         "name": "manage_request",
         "kind": "write",
+        # No blanket floor: any teacher may RAISE a cover request. Only the
+        # approve/deny verbs are leadership-gated.
+        "rank_by_action": {"approve": Role.ACADEMIC_MASTER, "deny": Role.ACADEMIC_MASTER},
         "description": (
             "Substitute/cover requests. action=request for any 'I need a substitute / arrange cover / "
             "cover my period' (this is NOT a cancellation — don't use modify_period). Use "
@@ -434,6 +439,7 @@ TOOL_DEFS: list[dict[str, Any]] = [
     {
         "name": "assign_teacher",
         "kind": "write",
+        "min_rank": Role.ACADEMIC_MASTER,
         "description": "Assign a teacher to a subject in a class.",
         "parameters": {
             "type": "object",
@@ -450,6 +456,12 @@ TOOL_DEFS: list[dict[str, Any]] = [
     {
         "name": "school_event",
         "kind": "write",
+        "min_rank": Role.ACADEMIC_MASTER,
+        "rank_by_event": {
+            "holiday": Role.HEAD_MASTER,
+            "early_closure": Role.HEAD_MASTER,
+            "cancel_day": Role.ACADEMIC_MASTER,  # whole-school escalates to HEAD_MASTER in handler
+        },
         "description": (
             "School-wide events. event_type: cancel_day (cancel a class or the whole day), "
             "modify_bell (change a break/lunch/assembly duration; cascades later slots), "
@@ -489,6 +501,7 @@ TOOL_DEFS: list[dict[str, Any]] = [
     {
         "name": "revert_change",
         "kind": "write",
+        "min_rank": Role.ACADEMIC_MASTER,
         "description": (
             "Undo a previously applied PERIOD change (cancel/postpone/swap/extend/shorten/"
             "self-study/substitute), restoring the timetable to normal. ADMINS ONLY (Academic "
@@ -664,13 +677,25 @@ def validate_tool_defs(defs: list[dict[str, Any]]) -> list[str]:
 
 
 def _project_specs(defs: list[dict[str, Any]]) -> dict[str, dict[str, Any]]:
-    """Executor-facing map: name -> {"required":[...], "handler":..., "commit"?:...}."""
+    """Executor-facing map: name -> {"required":[...], "handler":..., "commit"?:...}.
+
+    Also carries the authorization metadata (``min_rank``, ``also_allow`` and the
+    argument-sensitive ``rank_by_action`` / ``rank_by_event`` tables) so the
+    centralized RBAC gate in ``execute_tool`` can enforce it before dispatch.
+    """
     specs: dict[str, dict[str, Any]] = {}
     for d in defs:
         spec: dict[str, Any] = {
             "required": list(d["parameters"].get("required", [])),
             "handler": d.get("handler"),
+            # Carried through so the executor can tell query / write / control
+            # apart without re-deriving it (the audit log only records the
+            # consequential kinds).
+            "kind": d.get("kind"),
         }
+        for key in ("min_rank", "also_allow", "rank_by_action", "rank_by_event"):
+            if d.get(key) is not None:
+                spec[key] = d[key]
         # Write tools carry a Phase-2 commit callable slot (filled by tasks 4.x).
         if d.get("kind") == "write":
             spec["commit"] = d.get("commit")
@@ -970,6 +995,188 @@ def _sanitize_result_for_model(result: Any) -> Any:
     return {"note": result.get("message") or "Tell the user the request could not be completed right now."}
 
 
+# Failure text that the model CANNOT fix by retrying with different arguments:
+# permission floors and the past-date rule are hard walls, so hinting a retry
+# there would just burn tool iterations and confuse the user.
+_TERMINAL_FAILURE_MARKERS = (
+    "or higher can",
+    "not assigned",
+    "already passed",
+    "already ended",
+    "has already ended",
+    "no scheduled periods on weekends",
+    "beyond next week",
+)
+
+
+def _correction_hint(result: Any, tool_name: str) -> str | None:
+    """Return a one-line retry instruction for a *recoverable* tool failure.
+
+    Closes the agentic loop: without this, a failed call ends the turn with the
+    model simply reciting the error, so a wrong class name or an out-of-range
+    value needs the user to notice and restate the request. With it, the model
+    receives an explicit "you may retry with corrected arguments" signal
+    alongside the reason and can fix its own call within the existing iteration
+    budget.
+
+    Returns ``None`` when the failure is terminal (permission, past date) or the
+    call succeeded — those must NOT invite a retry.
+    """
+    if not isinstance(result, dict):
+        return None
+    # Successes, previews and confirmations are not failures.
+    if result.get("success") is True or result.get("status") == "needs_confirmation":
+        return None
+    err = result.get("error")
+    failed = result.get("success") is False or err is not None
+    if not failed:
+        return None
+
+    reason_text = " ".join(
+        str(result.get(k) or "") for k in ("reason", "message", "error")
+    ).lower()
+    if any(m in reason_text for m in _TERMINAL_FAILURE_MARKERS):
+        return None
+
+    if err == "missing_parameter":
+        # The sanitizer already turns this into a friendly "ask the user" note;
+        # a retry hint would push the model to invent the missing value.
+        return None
+    if err in ("unknown_tool", "not_implemented"):
+        return None
+
+    # A handler-level failure that lists valid alternatives (e.g. "No class
+    # matching 'Form 2Z'. Available: Form 1A, …") is the highest-value retry
+    # case: the correct value is right there in the reason.
+    if "available" in reason_text or "valid" in reason_text or "did you mean" in reason_text:
+        return (
+            f"The {tool_name} call failed but is recoverable. The reason lists the valid "
+            "options — pick the closest match to what the user asked for and call the tool "
+            "again with the corrected argument. Only ask the user if nothing plausibly matches."
+        )
+    return (
+        f"The {tool_name} call failed. Read the reason: if it is something you can fix by "
+        "adjusting your arguments, call the tool again with them corrected. If it needs "
+        "information only the user has, ask them one short question instead."
+    )
+
+
+def _required_role(spec: dict, args: dict) -> Role | None:
+    """Resolve the minimum role for this call, honouring argument-sensitive rules.
+
+    A tool declares a blanket floor via ``min_rank``. Some tools escalate (or
+    only gate at all) based on an argument — ``manage_request`` is open to every
+    teacher for ``action=request`` but leadership-only for approve/deny, and
+    ``school_event`` needs the Head Master for a holiday. The strictest
+    applicable rule wins.
+    """
+    required: Role | None = spec.get("min_rank")
+    by_action = spec.get("rank_by_action")
+    if by_action:
+        candidate = by_action.get((args.get("action") or "").strip().lower())
+        if candidate is not None and (required is None or candidate.rank > required.rank):
+            required = candidate
+    by_event = spec.get("rank_by_event")
+    if by_event:
+        candidate = by_event.get((args.get("event_type") or "").strip().lower())
+        if candidate is not None and (required is None or candidate.rank > required.rank):
+            required = candidate
+    return required
+
+
+def _authorize(spec: dict, user: User, args: dict) -> str | None:
+    """Return a denial reason if ``user`` may not run this call, else ``None``."""
+    required = _required_role(spec, args)
+    if required is None:
+        return None
+    if user is None:
+        return f"Only {required.value.replace('_', ' ').title()} or higher can do that."
+    if user.role in (spec.get("also_allow") or ()):
+        return None
+    if user.role.rank >= required.rank:
+        return None
+    return f"Only {required.value.replace('_', ' ').title()} or higher can do that."
+
+
+def _log_rbac_denial(db: Session, user: User, tool_name: str, reason: str) -> None:
+    """Record a refused tool call in the audit log. Never raises."""
+    try:
+        from app.models.db_models import CommandLog
+        from app.models.enums import CommandResult
+
+        db.add(CommandLog(
+            user_id=user.id,
+            raw_text=f"tool:{tool_name}",
+            interpreted_tool=tool_name,
+            result=CommandResult.REJECTED,
+            reason=reason,
+        ))
+        db.commit()
+    except Exception:  # pragma: no cover - auditing must never break a request
+        log.exception("failed to audit RBAC denial for %s", tool_name)
+        try:
+            db.rollback()
+        except Exception:
+            pass
+
+
+def _audit_result(result: Any) -> "CommandResult":
+    """Map a tool result envelope onto a ``CommandResult`` for the audit log."""
+    from app.models.enums import CommandResult
+
+    if not isinstance(result, dict):
+        return CommandResult.SUCCESS
+    if result.get("status") == "needs_confirmation":
+        return CommandResult.PENDING_APPROVAL
+    if result.get("error") is not None:
+        return CommandResult.ERROR
+    if result.get("success") is False:
+        return CommandResult.REJECTED
+    return CommandResult.SUCCESS
+
+
+def _audit_reason(result: Any) -> str | None:
+    """Short human reason for the audit row, or ``None``."""
+    if not isinstance(result, dict):
+        return None
+    for key in ("reason", "action_summary", "message"):
+        val = result.get(key)
+        if isinstance(val, str) and val.strip():
+            return val.strip()[:500]
+    return None
+
+
+def _log_tool_call(db: Session, user: User, tool_name: str, result: Any) -> None:
+    """Record a consequential tool invocation in ``CommandLog``. Never raises.
+
+    Scope is deliberate: only WRITE and CONTROL tools are audited. Query tools are
+    read-only and high-frequency, and a row + commit per lookup would bloat the
+    table and add a write to every read path without adding accountability —
+    what matters for an audit trail is who changed (or tried to change) what.
+
+    Together with ``_log_rbac_denial`` this gives every attempt to alter school
+    state a durable record: refused (REJECTED), previewed (PENDING_APPROVAL),
+    applied (SUCCESS), or failed (ERROR).
+    """
+    try:
+        from app.models.db_models import CommandLog
+
+        db.add(CommandLog(
+            user_id=getattr(user, "id", None),
+            raw_text=f"tool:{tool_name}",
+            interpreted_tool=tool_name,
+            result=_audit_result(result),
+            reason=_audit_reason(result),
+        ))
+        db.commit()
+    except Exception:  # pragma: no cover - auditing must never break a request
+        log.exception("failed to audit tool call %s", tool_name)
+        try:
+            db.rollback()
+        except Exception:
+            pass
+
+
 def execute_tool(
     db: Session,
     user: User,
@@ -985,14 +1192,22 @@ def execute_tool(
 
       1. Unknown tool      -> {"error": "unknown_tool", ...}        (R2.6)
       2. Missing required  -> {"error": "missing_parameter", ...}   (R2.7)
-      3. Handler is None   -> {"error": "not_implemented", ...}     (transitional)
-      4. Handler raises    -> logged + {"error": "tool_exception"}  (R4.5)
-      5. WRITE tool + VALID preview (handler returned preview=True, success=True)
+      3. Unauthorized      -> {"success": False, "reason": ...}     (R7.3)
+      4. Handler is None   -> {"error": "not_implemented", ...}     (transitional)
+      5. Handler raises    -> logged + {"error": "tool_exception"}  (R4.5)
+      6. WRITE tool + VALID preview (handler returned preview=True, success=True)
          -> store a PendingAction and return a ``needs_confirmation`` envelope.
             Commit NOTHING, push NOTHING (R6.7, R6.10, R11.6).
-      6. WRITE tool + rejection / error / direct read-only result
+      7. WRITE tool + rejection / error / direct read-only result
          -> return the handler result UNCHANGED, store NO PendingAction (R6.12).
-      7. QUERY / CONTROL tool -> return the handler result unchanged.
+      8. QUERY / CONTROL tool -> return the handler result unchanged.
+
+    Step 3 is the CENTRAL authorization gate. It runs before dispatch, so an
+    under-ranked caller is refused without the handler ever executing and
+    without a PendingAction ever being created. Per-handler rank checks remain
+    as defence in depth (and to carry action-specific wording), but the gate is
+    the guarantee: a tool that declares ``min_rank`` cannot be reached by an
+    under-ranked user even if its handler forgets to check.
 
     The function is *total*: every input path returns a structured ``dict`` and
     no exception is ever propagated to the caller (R20.1).
@@ -1026,6 +1241,15 @@ def execute_tool(
             "missing": missing,
             "message": f"Missing required parameter(s): {', '.join(missing)}.",
         }  # R2.7
+
+    # ── AUTHORIZATION GATE (R7.3) ──────────────────────────────────────────
+    # Central RBAC enforcement before dispatch. An under-ranked user is denied
+    # WITHOUT the handler executing and WITHOUT a PendingAction being created.
+    # Denials are audited. Per-handler checks remain as defence in depth.
+    denial_reason = _authorize(spec, user, args)
+    if denial_reason is not None:
+        _log_rbac_denial(db, user, tool_name, denial_reason)
+        return {"success": False, "reason": denial_reason}
 
     handler = spec.get("handler")
     if handler is None:
@@ -1075,10 +1299,13 @@ def execute_tool(
                 try:
                     _res = _commit(db, user, args)
                     _notify_leaders_of_change(db, user, tool_name, _res)
+                    _log_tool_call(db, user, tool_name, _res)
                     return _res
                 except Exception:
                     log.exception("immediate commit %s failed", tool_name)
-                    return {"error": "tool_exception", "tool": tool_name, "message": "The action could not be completed."}
+                    _err = {"error": "tool_exception", "tool": tool_name, "message": "The action could not be completed."}
+                    _log_tool_call(db, user, tool_name, _err)
+                    return _err
         # Phase 1: a valid, uncommitted preview. Store a PendingAction and return
         # the needs_confirmation envelope. Nothing is committed; nothing is pushed
         # (R6.7, R6.10, R11.6). The Phase-2 commit happens later via confirm_action
@@ -1088,19 +1315,27 @@ def execute_tool(
             tool_name,
             args,
             result["summary"],
+            user_id=getattr(user, "id", None),
         )
-        return {
+        envelope = {
             "status": "needs_confirmation",
             "pending_id": pending_id,
             "action_summary": result["summary"],
             "next_step": "Nothing has been applied yet. In your own natural words, briefly tell the user what you are about to do and ask them to confirm; only after they agree, call confirm_action (no arguments) to apply it, and never say it is done until confirm_action has actually run this turn.",
             "tool": tool_name,
         }
+        _log_tool_call(db, user, tool_name, envelope)
+        return envelope
 
     # Write rejection / error / direct read-only result (e.g. manage_request
     # "pending" listing) and all query/control results: return UNCHANGED and
     # create NO PendingAction (R6.12). Rejected/validation-failed writes never
     # become pending and never reach commit.
+    # Audit consequential tools only — a rejected or errored write is exactly the
+    # kind of attempt an audit trail must retain. Query tools are not audited
+    # (see _log_tool_call).
+    if is_write or spec.get("kind") == "control":
+        _log_tool_call(db, user, tool_name, result)
     return result
 
 
@@ -2181,7 +2416,12 @@ def _h_notify_class_preview(db: Session, user: User, args: dict) -> dict:
     kind = (args.get("type") or "announcement").lower()
 
     # School-wide announcement: class_name = all/school/everyone.
+    # Broadcasting to EVERY class display is a leadership action — an ordinary
+    # teacher may notify their own classes but not the whole school.
     if kind != "late" and cn and cn.lower() in _WHOLE_SCHOOL:
+        if user.role.rank < Role.ACADEMIC_MASTER.rank:
+            return {"success": False,
+                    "reason": "Only Academic Master or higher can announce to the whole school."}
         return {"success": True, "preview": True,
                 "summary": f"Announce to ALL classes: {msg}", "tool": "notify_class"}
 
@@ -2195,12 +2435,31 @@ def _h_notify_class_preview(db: Session, user: User, args: dict) -> dict:
             f"Notify {v.school_class.name} you are running {minutes} minutes late."
         )
     else:
-        # Announcement has no RBAC; validate only that the class exists (read-only).
+        # Announcement to a single class: the class must exist AND the sender must
+        # be entitled to address it. Teachers/class teachers are limited to classes
+        # they are assigned to; Academic Master and above may address any class.
         school_class = db.scalar(
             select(SchoolClass).where(SchoolClass.name.ilike(f"%{cn}%"))
         )
         if not school_class:
             return {"success": False, "reason": f"No class found matching '{cn}'."}
+        if user.role.rank < Role.ACADEMIC_MASTER.rank:
+            from app.models.db_models import TeachingAssignment
+
+            assigned = db.scalar(
+                select(TeachingAssignment).where(
+                    TeachingAssignment.teacher_id == user.id,
+                    TeachingAssignment.class_id == school_class.id,
+                )
+            )
+            if assigned is None:
+                return {
+                    "success": False,
+                    "reason": (
+                        f"You are not assigned to {school_class.name}, so you cannot "
+                        f"send it an announcement."
+                    ),
+                }
         summary = f"Announce to {school_class.name}: {msg}"
 
     return {"success": True, "preview": True, "summary": summary, "tool": "notify_class"}
@@ -2219,7 +2478,11 @@ def _h_notify_class_commit(db: Session, user: User, args: dict) -> dict:
     kind = (args.get("type") or "announcement").lower()
 
     # School-wide announcement: record a BROADCAST + push to every display.
+    # Re-check rank here as defence-in-depth (the preview already checked it).
     if kind != "late" and cn and cn.lower() in _WHOLE_SCHOOL:
+        if user.role.rank < Role.ACADEMIC_MASTER.rank:
+            return {"success": False,
+                    "reason": "Only Academic Master or higher can announce to the whole school."}
         result = broadcast_announcement(db, user, msg)
         if result.get("success") is True:
             notifier.push_all_notification(msg)
@@ -2278,8 +2541,10 @@ def _h_ring_bell_preview(db: Session, user: User, args: dict) -> dict:
 
     Necessarily light: `_ring_bell_manual` exposes no read-only validation hook,
     so the rank check here is the authoritative gate (re-run in commit).
+    
+    SYSTEM_ADMIN (rank 3) holds an explicit manual-bell allowance per R3.2.
     """
-    if user.role.rank < Role.ACADEMIC_MASTER.rank:
+    if user.role != Role.SYSTEM_ADMIN and user.role.rank < Role.ACADEMIC_MASTER.rank:
         return {"success": False, "reason": "Only Academic Master or higher can ring the bell."}
     pattern = _ring_bell_pattern(args)
     return {
@@ -2301,8 +2566,10 @@ def _h_ring_bell_commit(db: Session, user: User, args: dict) -> dict:
     simultaneous scheduled + manual trigger produces two ring events (R13.3).
     Module-attribute call style keeps tests' monkeypatches effective; the push is
     fire-and-forget (never awaited, never raises).
+    
+    SYSTEM_ADMIN (rank 3) holds an explicit manual-bell allowance per R3.2.
     """
-    if user.role.rank < Role.ACADEMIC_MASTER.rank:
+    if user.role != Role.SYSTEM_ADMIN and user.role.rank < Role.ACADEMIC_MASTER.rank:
         return {"success": False, "reason": "Only Academic Master or higher can ring the bell."}
     pattern = _ring_bell_pattern(args)
     result = _ring_bell_manual(db, user, pattern)
@@ -2881,10 +3148,14 @@ def _h_confirm_action(db: Session, user: User, args: dict) -> dict:
     """
     conversation_id = args.get("conversation_id") or _DEFAULT_CONVERSATION_ID
     pending_id = args.get("pending_id")
+    # Only the actor who created a preview may commit it — a pending action from
+    # another user is invisible here, so it can never be committed under this
+    # (possibly higher-privileged) identity.
+    actor_id = getattr(user, "id", None)
 
     # ── Explicit pending_id → commit exactly that one (precise targeting). ──
     if pending_id:
-        pa = pending_actions.consume(conversation_id, pending_id)
+        pa = pending_actions.consume(conversation_id, pending_id, user_id=actor_id)
         if pa is None:
             return {
                 "error": "no_pending_action",
@@ -2897,7 +3168,7 @@ def _h_confirm_action(db: Session, user: User, args: dict) -> dict:
     # separate previews, one per class/period. Committing only the latest would
     # apply just one of them (the original bulk bug). Consume and commit every
     # pending action so the whole batch the user just previewed is applied.
-    actions = pending_actions.all_pending(conversation_id)
+    actions = pending_actions.all_pending(conversation_id, user_id=actor_id)
     if not actions:
         return {
             "error": "no_pending_action",
@@ -2906,7 +3177,7 @@ def _h_confirm_action(db: Session, user: User, args: dict) -> dict:
 
     results = []
     for candidate in actions:
-        consumed = pending_actions.consume(conversation_id, candidate.pending_id)
+        consumed = pending_actions.consume(conversation_id, candidate.pending_id, user_id=actor_id)
         if consumed is None:
             continue  # raced/expired between listing and consuming
         results.append(_commit_pending(db, user, consumed))
@@ -3306,8 +3577,13 @@ async def run_agent(
     """Bounded, pure model-driven agent loop (Thrust 1.D).
 
     Keeps the async-generator / ``StreamEvent`` contract intact so ``api/chat.py``
-    is untouched. There is NO keyword fallback and NO retry/self-correction
-    (R1.1, R1.2, R4.6) — tool selection is entirely the model's. ``conversation_id``
+    is untouched. There is NO keyword fallback and no in-code retry of a tool call
+    (R1.1, R1.2, R4.6) — tool selection is entirely the model's. A recoverable
+    tool failure is annotated with a ``hint`` (see ``_correction_hint``) so the
+    MODEL may choose to re-call the tool with corrected arguments within the
+    existing ``LLM_MAX_TOOL_ITERATIONS`` budget; the executor itself never
+    re-dispatches, and terminal failures (permission, past date) get no hint.
+    ``conversation_id``
     scopes the two-phase preview/confirm flow: it is threaded into every
     ``execute_tool`` call so a write preview's ``PendingAction`` (and the eventual
     ``confirm_action`` commit) belongs to this chat (R6.7, R6.8).
@@ -3327,6 +3603,11 @@ async def run_agent(
     """
     yield StreamEvent(type="thinking")
 
+    # Identity of the actor driving this turn. Threaded into every pending-action
+    # lookup so one user can never see or commit another user's preview, even
+    # when they share a conversation_id.
+    actor_id = getattr(user, "id", None)
+
     # ── Deterministic confirm (work item C) ─────────────────────────────
     # If the user clearly agrees and a validated preview is waiting for this
     # conversation, commit it directly. This bypasses the model entirely so the
@@ -3334,7 +3615,7 @@ async def run_agent(
     # reliably). The commit goes through execute_tool's confirm_action path, so
     # the same one-shot/TTL/idempotency guarantees and push-on-commit wiring
     # apply.
-    if (not settings.MODEL_DRIVEN_CONFIRM) and conversation_id and _is_affirmative(message) and pending_actions.has_pending(conversation_id):
+    if (not settings.MODEL_DRIVEN_CONFIRM) and conversation_id and _is_affirmative(message) and pending_actions.has_pending(conversation_id, user_id=actor_id):
         yield StreamEvent(type="tool_call", tool_name="confirm_action", tool_args={})
         result = execute_tool(db, user, "confirm_action", {}, conversation_id=conversation_id)
         yield StreamEvent(type="tool_result", tool_name="confirm_action", tool_result=result)
@@ -3396,7 +3677,7 @@ async def run_agent(
     # prompt (which would break llama.cpp's prompt-prefix cache and reintroduce
     # the ~145 s reprocess). Only ~20 uncached tail tokens are added.
     clock_line = datetime.now().strftime("Current date & time: %a, %d %b %Y %H:%M")
-    _pending = pending_actions.all_pending(conversation_id) if conversation_id else []
+    _pending = pending_actions.all_pending(conversation_id, user_id=actor_id) if conversation_id else []
     if _pending:
         _psum = "; ".join((p.summary or "a change") for p in _pending[:6])
         messages.append({"role": "system", "content": "PENDING CONFIRMATION: you already previewed the following change(s), now awaiting confirmation: " + _psum + ". If the user agrees (yes / ndiyo / sawa / continue / go ahead / do it), call confirm_action NOW to apply - do not merely restate it and do not re-run the change tool to preview the same thing again. If they want something different or decline, do not confirm; handle the new request instead."})
@@ -3527,8 +3808,19 @@ async def run_agent(
                 if isinstance(result, dict) and result.get("status") == "needs_confirmation":
                     loaded.add("confirm_action")
                 yield StreamEvent(type="tool_result", tool_name=tn, tool_result=result)
+
+                # Self-correction hint: if the result is a structured failure with a
+                # reason, prepend a short instruction so the model knows to try again
+                # with corrected arguments instead of just relaying the error verbatim.
+                # This is what makes small models autonomously correct class-name typos,
+                # missing parameters, and invalid ranges without an explicit user retry.
+                hint = _correction_hint(result, tn)
+                result_for_model = _sanitize_result_for_model(result)
+                if hint:
+                    result_for_model = {"hint": hint, "detail": result_for_model}
+
                 messages.append({"role": "assistant", "content": msg.get("content", ""), "tool_calls": [tc]})
-                messages.append({"role": "tool", "tool_call_id": tc.get("id", ""), "content": json.dumps(_sanitize_result_for_model(result), default=str)})
+                messages.append({"role": "tool", "tool_call_id": tc.get("id", ""), "content": json.dumps(result_for_model, default=str)})
 
             continue  # feed tool results back; the model interprets & formats them
 

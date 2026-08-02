@@ -36,6 +36,35 @@ Active set on the frontier model (freemodel.dev gpt-5.5): **13 query · 9 write 
 ## Control
 - `confirm_action` — commit a pending previewed write ("yes/ndiyo/sawa")
 
+## Safety layer (applies to every tool, not per-handler)
+- **One authorization gate.** `execute_tool` calls `_authorize` BEFORE the
+  handler runs, so a tool cannot be reached by a role that may not run it even
+  if its handler forgets to check. The required role is declared as data on the
+  `TOOL_DEFS` entry, not in prose: `min_rank`, `also_allow` (roles outside the
+  rank ladder, e.g. SYSTEM_ADMIN for `ring_bell`) and the argument-sensitive
+  `rank_by_action` / `rank_by_event` (e.g. `manage_request(approve)` needs
+  Academic Master; `school_event(holiday|early_closure)` needs Head Master).
+  Set those keys when adding a tool — do not re-implement a check in the handler.
+- **A pending write belongs to one user.** The preview is stored with the
+  `user_id` that raised it and `confirm_action` will only commit a pending
+  action owned by the confirming user, so one user's "yes" can never commit
+  another's change. Commits are one-shot (consumed on use) and expire after
+  300 s, so a stale preview cannot be replayed against changed data.
+- **Denials are recorded, not silent.** A blocked call is written to
+  `CommandLog` as `REJECTED` (see `CommandResult` in `models/enums.py`:
+  `SUCCESS` / `REJECTED` / `PENDING_APPROVAL` / `ERROR`). All four render as
+  distinct states in the admin Logs panel.
+- **The prompt has a budget.** System-prompt assembly is capped at
+  `MAX_PROMPT_TOKENS = 1200`, trimming in a fixed order (assignments →
+  examples → reminders → memory). Domain rules that change correctness — the
+  weekend rule especially — live in the never-trimmed core, so a long
+  conversation degrades detail rather than dropping a safety rule.
+- **The confirm step is visible in the UI.** A `needs_confirmation` envelope is
+  forwarded to the browser as a `tool_result` event and the chat renders a
+  Confirm/Cancel card (`ConfirmBar` in `frontend/src/pages/ChatPage.tsx`). The
+  buttons send ordinary `"yes"` / `"no"` chat messages, so the backend keeps
+  sole ownership of confirmation logic and the typed path is the same path.
+
 ## Rules when adding/editing a tool
 1. Add one entry to `TOOL_DEFS` (`kind`, `description`, `parameters` with
  `enum`-constrained fixed values, accurate `required`, `handler: None`;
@@ -63,7 +92,7 @@ Off-topic (sports/trivia) is declined; greetings are welcomed.
 
 ## Agentic layer (always-on, installed at startup)
 
-Four tools are appended to the live catalogue at boot via agentic_tools.install() (NOT gated by ENABLE_AGENT_UPGRADE), making the runtime set 26 tools (14 query, 11 write, 1 control). Files: agentic_tools.py (tools), messaging.py, agent_memory.py, proactive.py, agent_tasks.py.
+Four tools are appended to the live catalogue at boot via agentic_tools.install() (NOT gated by ENABLE_AGENT_UPGRADE), making the runtime set **27 tools (15 query, 11 write, 1 control)** — verified by counting `TOOL_DEFS` after `install()`, so use these figures rather than restating an older count. Files: agentic_tools.py (tools), messaging.py, agent_memory.py, proactive.py, agent_tasks.py.
 
 - notify_staff (write, two-phase): SMS/WhatsApp/in-app message to a named staff member, or broadcast to all teachers. A Teacher may message a LEADER (Academic/Head/Admin) directly (e.g. request cover); Class Teacher+ to message a peer teacher; Academic+ to broadcast. SMS_BACKEND: sim (log+DB, default) or http (gateway).
 - manage_memory (query): remember/recall/forget plus remind/reminders/done. Personal by default; scope=school needs Academic+.

@@ -11,6 +11,10 @@ export interface User {
   phone?: string | null;
   avatar_url?: string | null;
   theme: string;
+  /** Set at login time, so this is the start of the current session. */
+  last_login?: string | null;
+  /** Server-side inactivity timeout for the session cookie, in minutes. */
+  session_minutes?: number;
 }
 
 export type ThemePref = "light" | "dark" | "system" | "oled";
@@ -18,14 +22,10 @@ export type ThemePref = "light" | "dark" | "system" | "oled";
 export interface UserSettings {
   theme: string;
   font_size: number;
-  sidebar_open: boolean;
   notifications: boolean;
-  voice_enabled: boolean;
-  speech_lang: string;
   stream_responses: boolean;
   show_tool_calls: boolean;
   send_on_enter: boolean;
-  speak_replies: boolean;
   sound_alerts: boolean;
   period_reminders: boolean;
   announcement_alerts: boolean;

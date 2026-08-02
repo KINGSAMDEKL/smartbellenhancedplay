@@ -13,6 +13,9 @@
 #   4. seeds the two .env files if missing (root display .env + backend/.env)
 #   5. installs + enables the systemd units, auto-substituting THIS repo path
 #      and the current user, so everything starts on boot.
+#   6. provisions the OFFLINE local LLM (builds llama.cpp, downloads the
+#      Qwen2.5-3B GGUF, enables smartbell-llama-local) so the assistant keeps
+#      answering with no internet. Skip with SKIP_LOCAL_LLM=1.
 #
 # It seeds the DB, auto-generates SECRET_KEY, and STARTS every service. The only
 # manual step left is the LLM key (a secret) in scripts/router.env.
@@ -148,8 +151,8 @@ CORE_UNITS=(
   smartbell-led.service
 )
 for u in "${CORE_UNITS[@]}"; do install_unit "$u"; done
-# Offline local model is optional (needs a llama.cpp build + GGUF) — install but
-# do NOT enable; turn it on manually after editing its paths if you want offline.
+# Offline local model unit. Installed here; step 8 builds llama.cpp + downloads
+# the GGUF and then enables it (its paths are rewritten to match this install).
 install_unit smartbell-llama-local.service
 
 sudo systemctl daemon-reload
@@ -166,6 +169,22 @@ sudo systemctl restart "${CORE_UNITS[@]}" || true
 sleep 2
 echo "==> Service status:"
 systemctl is-active "${CORE_UNITS[@]}" || true
+
+# -- 8. Offline local model (llama.cpp + Qwen2.5-3B) -------------------------
+# Runs AFTER the services are up: the build takes 10-20 min on a Pi 5 and the
+# appliance is already usable (cloud-only) while it works. Default-on so an
+# internet outage degrades to a local answer instead of a 502. A failure here
+# must not fail the install — everything else is already running.
+if [ "${SKIP_LOCAL_LLM:-0}" = "1" ]; then
+  echo "==> Skipping the offline model (SKIP_LOCAL_LLM=1) — cloud-only."
+  echo "    Provision it later: bash scripts/install_offline_model.sh"
+else
+  echo "==> Provisioning the offline local model (build + ~2 GB download)"
+  bash scripts/install_offline_model.sh || {
+    echo "WARNING: offline model provisioning failed — the appliance is running"
+    echo "         cloud-only. Re-run: bash scripts/install_offline_model.sh"
+  }
+fi
 
 # -- Done ---------------------------------------------------------------------
 echo ""

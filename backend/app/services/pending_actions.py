@@ -59,6 +59,10 @@ class PendingAction:
 
     - ``pending_id``: opaque token (uuid4 hex) surfaced to the user/agent in the preview.
     - ``conversation_id``: scopes confirmation to the originating chat.
+    - ``user_id``: the actor who previewed. Confirmation is refused for anyone else,
+      so a preview cannot be committed under a different (possibly higher-privileged)
+      identity. ``None`` means "unattributed" and matches any caller, preserving
+      backward compatibility for non-chat callers that do not supply a user.
     - ``tool_name``: which write tool to commit in Phase 2.
     - ``args``: validated args ready to commit.
     - ``summary``: human-readable "what WOULD change".
@@ -74,6 +78,7 @@ class PendingAction:
     created_at: datetime
     expires_at: datetime
     status: str = STATUS_PENDING
+    user_id: Optional[int] = None
 
     def is_expired(self, now: datetime) -> bool:
         """True if this action's TTL window has elapsed at ``now``."""
@@ -82,6 +87,18 @@ class PendingAction:
     def is_consumable(self, now: datetime) -> bool:
         """True only if the action is still pending and not past its TTL."""
         return self.status == STATUS_PENDING and not self.is_expired(now)
+
+    def belongs_to(self, user_id: Optional[int]) -> bool:
+        """True if ``user_id`` may act on this record.
+
+        An unattributed record (``self.user_id is None``) matches any caller, and a
+        caller that supplies no identity is likewise not blocked — both preserve the
+        pre-existing behaviour for non-chat callers. When BOTH sides are known they
+        must be equal, which is what prevents a cross-user commit.
+        """
+        if self.user_id is None or user_id is None:
+            return True
+        return self.user_id == user_id
 
 
 # Module-level store: conversation_id -> {pending_id -> PendingAction}.
@@ -102,11 +119,13 @@ def create(
     *,
     ttl_seconds: int = DEFAULT_TTL_SECONDS,
     now: Optional[datetime] = None,
+    user_id: Optional[int] = None,
 ) -> str:
     """Store a new pending action and return its opaque ``pending_id``.
 
     The record is created with ``status="pending"``, ``created_at=now`` and
     ``expires_at=now + ttl_seconds``. ``pending_id`` is a fresh uuid4 hex token.
+    ``user_id`` binds the preview to its creator so only they can confirm it.
     """
     current = _resolve_now(now)
     pending_id = uuid.uuid4().hex
@@ -119,12 +138,18 @@ def create(
         created_at=current,
         expires_at=current + timedelta(seconds=ttl_seconds),
         status=STATUS_PENDING,
+        user_id=user_id,
     )
     with _lock:
         bucket = _store.setdefault(conversation_id, {})
         # Supersede an identical earlier preview (same tool + summary) so re-previewing
         # the same change does not stack; a later confirm commits exactly one action.
-        for _pid in [p for p, a in list(bucket.items()) if a.tool_name == tool_name and a.summary == summary and a.status == STATUS_PENDING]:
+        # Only the same actor's previews are superseded.
+        for _pid in [
+            p for p, a in list(bucket.items())
+            if a.tool_name == tool_name and a.summary == summary
+            and a.status == STATUS_PENDING and a.user_id == user_id
+        ]:
             del bucket[_pid]
         bucket[pending_id] = action
 
@@ -136,16 +161,20 @@ def get(
     pending_id: str,
     *,
     now: Optional[datetime] = None,
+    user_id: Optional[int] = None,
 ) -> Optional[PendingAction]:
     """Return the record only if it is valid; otherwise ``None``.
 
-    Valid means: it exists, belongs to ``conversation_id``, is still ``"pending"``, and is
-    not past its TTL. Does not mutate state (use ``consume`` for the one-shot commit path).
+    Valid means: it exists, belongs to ``conversation_id`` AND to ``user_id``, is
+    still ``"pending"``, and is not past its TTL. Does not mutate state (use
+    ``consume`` for the one-shot commit path).
     """
     current = _resolve_now(now)
     with _lock:
         action = _store.get(conversation_id, {}).get(pending_id)
         if action is None or not action.is_consumable(current):
+            return None
+        if not action.belongs_to(user_id):
             return None
         return action
 
@@ -154,32 +183,43 @@ def latest(
     conversation_id: str,
     *,
     now: Optional[datetime] = None,
+    user_id: Optional[int] = None,
 ) -> Optional[PendingAction]:
     """Return the most-recently created still-valid pending action, or ``None``.
 
     This backs the deterministic-confirm path (work item C): a small model cannot
     reliably echo an opaque ``pending_id`` back when the user simply says "yes",
     so the agent commits the latest preview for the conversation. "Valid" means
-    still ``"pending"`` and within its TTL. Does not mutate state.
+    still ``"pending"``, within its TTL, and owned by ``user_id``. Does not
+    mutate state.
     """
     current = _resolve_now(now)
     with _lock:
         actions = _store.get(conversation_id, {})
-        candidates = [a for a in actions.values() if a.is_consumable(current)]
+        candidates = [
+            a for a in actions.values()
+            if a.is_consumable(current) and a.belongs_to(user_id)
+        ]
         if not candidates:
             return None
         return max(candidates, key=lambda a: a.created_at)
 
 
-def has_pending(conversation_id: str, *, now: Optional[datetime] = None) -> bool:
+def has_pending(
+    conversation_id: str,
+    *,
+    now: Optional[datetime] = None,
+    user_id: Optional[int] = None,
+) -> bool:
     """True if the conversation has at least one still-valid pending action."""
-    return latest(conversation_id, now=now) is not None
+    return latest(conversation_id, now=now, user_id=user_id) is not None
 
 
 def all_pending(
     conversation_id: str,
     *,
     now: Optional[datetime] = None,
+    user_id: Optional[int] = None,
 ) -> list["PendingAction"]:
     """Return ALL still-valid pending actions for a conversation, oldest first.
 
@@ -187,12 +227,15 @@ def all_pending(
     when a user says "yes" after the agent previewed several changes (e.g. a
     bulk cancel that the model emitted as N separate previews), every pending
     action for the conversation should be committed, not just the most recent.
-    Does not mutate state.
+    Restricted to actions owned by ``user_id``. Does not mutate state.
     """
     current = _resolve_now(now)
     with _lock:
         actions = _store.get(conversation_id, {})
-        candidates = [a for a in actions.values() if a.is_consumable(current)]
+        candidates = [
+            a for a in actions.values()
+            if a.is_consumable(current) and a.belongs_to(user_id)
+        ]
         return sorted(candidates, key=lambda a: a.created_at)
 
 
@@ -201,17 +244,20 @@ def consume(
     pending_id: str,
     *,
     now: Optional[datetime] = None,
+    user_id: Optional[int] = None,
 ) -> Optional[PendingAction]:
     """Atomically return a valid record and flip it to ``"applied"`` (one-shot).
 
-    Returns ``None`` for unknown, expired, or already-applied ids. Because the flip happens
-    under the lock, a second ``consume`` of the same id returns ``None`` — making the Phase-2
-    commit idempotent and safe (R6.11).
+    Returns ``None`` for unknown, expired, already-applied, or foreign-owned ids.
+    Because the flip happens under the lock, a second ``consume`` of the same id
+    returns ``None`` — making the Phase-2 commit idempotent and safe (R6.11).
     """
     current = _resolve_now(now)
     with _lock:
         action = _store.get(conversation_id, {}).get(pending_id)
         if action is None or not action.is_consumable(current):
+            return None
+        if not action.belongs_to(user_id):
             return None
         action.status = STATUS_APPLIED
         return action

@@ -2,6 +2,7 @@
 from __future__ import annotations
 import pytest
 from fastapi.testclient import TestClient
+from sqlalchemy import select
 
 
 @pytest.fixture
@@ -67,4 +68,42 @@ def test_telegram_links_add_list_unlink(client):
 def test_health_reports_live_connections(client):
     h = client.get("/api/admin/health").json()
     assert "connections" in h and "bell_monitors" in h["connections"]
+
+
+def test_system_settings_persists_agent_keys_to_app_settings(client):
+    """AGENT_MODE/LLM_STREAM/MODEL_DRIVEN_CONFIRM live in BOTH .env and the
+    app_settings table (apply_overrides replays the table at boot). A PUT to
+    /system-settings must mirror into the table, or a stale DB row silently
+    reverts the admin's choice on the next restart."""
+    from pathlib import Path
+    from app.core.config import settings as _settings
+    from app.db.session import SessionLocal
+    from app.models.db_models import AppSetting
+
+    env_path = Path(_settings.model_config.get("env_file", ".env"))
+    if not env_path.exists():
+        env_path = Path(__file__).resolve().parent.parent / ".env"
+    backup = env_path.read_text() if env_path.exists() else None
+    try:
+        r = client.put(
+            "/api/admin/system-settings",
+            json={"AGENT_MODE": "frontier", "LLM_STREAM": "true", "MODEL_DRIVEN_CONFIRM": True},
+        )
+        assert r.status_code == 200 and r.json()["ok"] is True, r.text
+
+        db = SessionLocal()
+        try:
+            stored = {row.key: row.value for row in db.scalars(select(AppSetting)).all()}
+        finally:
+            db.close()
+        assert stored.get("AGENT_MODE") == "frontier"
+        assert stored.get("LLM_STREAM") == "true"
+        assert stored.get("MODEL_DRIVEN_CONFIRM") == "true"
+        # Live config applied too
+        assert getattr(_settings, "AGENT_MODE") == "frontier"
+    finally:
+        if backup is None:
+            env_path.unlink(missing_ok=True)
+        else:
+            env_path.write_text(backup)
 

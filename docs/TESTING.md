@@ -5,9 +5,11 @@ This is the exact, end-to-end procedure to run and test SmartBell on a Mac using
 Raspberry Pi and no hardware are needed — the display, bell, emergency button and
 LED all run in **simulate** mode.
 
-> Verified: the backend boots, installs **42 tools** at startup, and serves the
-> display/login routes. The only environment gotchas are pinned dependencies and
-> the Python version — both covered below.
+> Verified: the backend boots, installs **27 tools** at startup (23 base tools
+> plus the 4 always-on agentic tools), and serves the display/login routes.
+> Turning on the optional granular set (`ENABLE_AGENT_UPGRADE=true`, **not** the
+> default) expands that to 52. The only environment gotchas are pinned
+> dependencies and the Python version — both covered below.
 
 ---
 
@@ -101,11 +103,70 @@ Try queries (read-only, should answer fast and correctly):
 
 Try a **write** (two-phase confirm) — log in as a teacher (e.g. `amina`):
 - "Postpone my Period 3 for Form 2C by 10 minutes because of a lab setup"
-  → the assistant previews the change and asks to confirm
-- Reply "yes" → it commits, audits, and the class display updates.
+  → the assistant previews the change and asks to confirm. A **Confirm /
+  Cancel** card also appears under the reply, showing the summary of what is
+  about to happen and stating that nothing has been applied yet.
+- Confirm it **either way** — click **Confirm**, or type "yes" (or "ndiyo" /
+  "sawa"). Both are the same thing: the button just sends "yes" as an ordinary
+  chat message, so there is one confirmation path on the server, not two.
+  → it commits, audits, and the class display updates.
+- Click **Cancel** (or type "no") and nothing is applied.
+
+Worth checking while you're here, because these are the safety properties the
+confirm flow rests on:
+- **Only the asker can confirm.** A pending change is tied to the user who
+  raised it; a second account replying "yes" does not commit it.
+- **Confirmation is one-shot and expires.** Confirming twice does not apply the
+  change twice, and a preview left for more than five minutes is gone.
+- **A refusal is visible.** Ask a plain Teacher to do something Academic+ only
+  (e.g. "declare Friday a holiday"). It is refused, and the refusal shows in
+  Admin → Logs as a **rejected** entry — not as an error and not silently
+  missing.
 
 Watch Groq's **speed** (replies in ~1–3 s) and **accuracy** (correct tool +
 arguments, correct confirm-before-write behaviour).
+
+## 6a. Run the automated suite (no LLM needed)
+
+The deterministic tests don't call a model, so they run without the router:
+
+```bash
+cd backend
+DATABASE_URL="sqlite:///./smartbell.db" python -m pytest tests/ -q
+```
+
+**303 tests collected; expect 299 passed / 4 failed.** The 4 failures are a
+calendar dependency in the tests, not a defect in the product:
+
+| | |
+|---|---|
+| Which | `test_two_phase.py::test_two_phase_school_event_modify_bell`, `test_two_phase.py::test_two_phase_school_event_cancel_day_whole_school`, `test_write_handlers.py::test_bell_duration_change_cascades_uniformly`, `test_write_handlers.py::test_school_event_modify_bell_example_commits` |
+| Why | Each targets the **current week's Monday**. Production refuses to schedule into the past, and once that Monday has passed the guard correctly rejects the write. |
+| When | They fail whenever the suite runs on a **weekend** and pass on a weekday. |
+| Don't | Don't weaken or bypass the past-date guard to turn them green — the guard is the behaviour you want. The fix belongs in the fixtures (pick a date relative to a pinned "today"). |
+
+The agent's safety layer has dedicated suites worth running on their own when
+touching authorization or the confirm flow:
+
+```bash
+python -m pytest tests/test_rbac_gate.py tests/test_pending_action_ownership.py \
+                 tests/test_prompt_memory_injection.py -q     # 30 passed
+```
+
+| File | Tests | Covers |
+|------|-------|--------|
+| `test_rbac_gate.py` | 16 | Role ranking, the single authorization gate in `execute_tool`, argument-sensitive escalation (`school_event(holiday)` → Head Master), denials audited as `REJECTED` |
+| `test_pending_action_ownership.py` | 7 | A pending write is bound to the user who raised it, cannot be confirmed by anyone else, commits once, and expires |
+| `test_prompt_memory_injection.py` | 7 | Memory/reminder injection and the prompt token budget (safety-critical rules survive trimming) |
+
+Frontend checks, from `frontend/`:
+
+```bash
+npm run typecheck    # tsc --noEmit
+npm run build        # vite production build
+```
+
+(`npm run lint` is not wired up in this checkout — eslint isn't installed.)
 
 ## 7. Measure routing accuracy (the probe harness)
 

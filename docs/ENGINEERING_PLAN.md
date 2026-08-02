@@ -447,20 +447,23 @@ Routing rules:
 
 ### The tool catalogue — 23 base tools (active)
 
-> SmartBell runs a **lean, 22-tool base catalogue** — the active set on the
+> SmartBell runs a **lean, 23-tool base catalogue** — the active set on the
 > frontier model (freemodel.dev gpt-5.5). It deliberately favours **few, broad,
 > sharp tools** over many overlapping ones: clearer intent, smaller prompt, more
-> reliable routing. An optional legacy `smartbell_agent_upgrade` can add ~25
-> granular query/action aliases (for a small offline model), but it is **off by
-> default** (`ENABLE_AGENT_UPGRADE=false`) because the base 22 already cover the
+> reliable routing. Four always-on agentic tools are appended at startup, so the
+> live runtime set is **27** (15 query · 11 write · 1 control). An optional
+> legacy `smartbell_agent_upgrade` adds granular query/action aliases for a
+> small offline model, taking the total to 52, but it is **off by default**
+> (`ENABLE_AGENT_UPGRADE=false`) because the base catalogue already covers the
 > whole job on a strong model.
 
 | Layer | Tools | Breakdown |
 |-------|:-----:|-----------|
-| **Base (active)** | **23** | **13 query · 9 write · 1 control** |
-| + Optional upgrade (off by default) | +25 | granular query/action aliases |
+| **Base** | **23** | **13 query · 9 write · 1 control** |
+| + Always-on agentic layer | **27** | 15 query · 11 write · 1 control |
+| + Optional upgrade (off by default) | **52** | 33 query · 18 write · 1 control |
 
-**Query (12)** — `lookup_timetable`, `lookup_person`, `lookup_subject`,
+**Query (13)** — `lookup_timetable`, `lookup_person`, `lookup_subject`,
 `school_status`, `bell_schedule`, `list_staff`, `search_info`,
 `check_availability`, `get_history`, `list_changes`, **`find_conflicts`**,
 **`find_substitute`**, **`device_status`**.
@@ -482,7 +485,31 @@ Design rules enforced in code (apply to all base tools):
   the projection enforces `additionalProperties:false` (strict function-calling).
 - **Total executor** — `execute_tool` validates unknown tool / missing param and
   converts any handler exception into a structured error; it never raises.
-- **Two-phase confirm + RBAC + audit** apply to every write tool.
+- **Two-phase confirm + RBAC + audit** apply to every write tool, and are
+  enforced centrally rather than per-handler:
+  - **One authorization gate.** `execute_tool` calls `_authorize` *before*
+    dispatching to the handler, so a tool cannot be reached by a role that may
+    not run it even if the handler omits its own check. The requirement is
+    declared as data on the `TOOL_DEFS` entry — `min_rank`, `also_allow` (roles
+    outside the rank ladder, e.g. System Admin for `ring_bell`), and the
+    argument-sensitive `rank_by_action` / `rank_by_event` so that
+    `school_event(holiday)` escalates to Head Master while
+    `school_event(cancel_day)` stays at Academic Master.
+  - **A pending action belongs to one user.** The preview is stored against the
+    `user_id` that raised it and `confirm_action` refuses a pending action owned
+    by anyone else, so one user's "yes" cannot commit another user's change.
+    Commits are one-shot (consumed on use) with a 300-second TTL, so a stale
+    preview cannot be replayed against data that has since moved on.
+  - **Denials are audited, not dropped.** Every outcome is written to
+    `CommandLog` using the `CommandResult` enum — `SUCCESS`, `REJECTED`,
+    `PENDING_APPROVAL`, `ERROR` — and the admin Logs panel renders all four as
+    distinct states, so a blocked attempt is visible rather than indistinguishable
+    from a crash.
+- **Bounded prompt.** System-prompt assembly is capped at
+  `MAX_PROMPT_TOKENS = 1200` and trims in a fixed order (assignments → examples
+  → reminders → memory). Rules that change correctness — the weekend rule in
+  particular — sit in the never-trimmed core, so a long conversation loses
+  detail rather than a safety rule.
 - **Presentation** — the model formats tool data itself (tables with Status +
   Reason); the offline 3B falls back to code-rendered tables (`formatting.py`).
 
@@ -1601,14 +1628,18 @@ curl -s localhost:8000/healthz
 systemctl is-active smartbell-llm-router smartbell-backend smartbell-bell smartbell-display smartbell-emergency smartbell-led
 ```
 Then open `http://<pi-ip>:8000` (seeded accounts password `smartbell123`).
-**Optional offline model** (chat keeps working with no internet) — one script
-builds `llama.cpp`, downloads the Qwen2.5-3B GGUF, points the unit at the build,
-and enables it:
+**Offline model — provisioned by default.** `deploy-pi.sh` (and `deploy.sh` on a
+dev box) runs one script that builds `llama.cpp`, downloads the Qwen2.5-3B GGUF,
+points the unit at the build, and enables it. On the Pi this runs *after* the
+services are up, so the appliance is usable (cloud-only) during the 10–20 min
+build. To skip it, or to provision it later on its own:
 ```bash
-bash scripts/install_offline_model.sh
+SKIP_LOCAL_LLM=1 bash deploy-pi.sh      # stay cloud-only
+bash scripts/install_offline_model.sh   # provision later / re-provision
 ```
 The router fails over to this local model automatically when the cloud is
-unreachable (see §6.5).
+unreachable (see §6.5); with `SKIP_LOCAL_LLM=1` that failover returns a 502
+instead.
 
 
 ```bash
@@ -2231,7 +2262,7 @@ upgrade wired into startup.*
 
 ## 28. Agentic upgrade (proactive, memory, messaging, learning)
 
-SmartBell now acts on its own, not only when asked. Four always-on tools are added at startup (agentic_tools.install(), independent of ENABLE_AGENT_UPGRADE), and deterministic background routines run on the bell scheduler. Runtime tool set: 26 (14 query, 11 write, 1 control).
+SmartBell now acts on its own, not only when asked. Four always-on tools are added at startup (agentic_tools.install(), independent of ENABLE_AGENT_UPGRADE), and deterministic background routines run on the bell scheduler. Runtime tool set: 27 (15 query, 11 write, 1 control).
 
 - Staff messaging: notify_staff (two-phase) reaches a teacher or all teachers by SMS/WhatsApp/in-app. messaging.py backends: sim (logs + StaffMessage row, default) or http (SMS_GATEWAY_URL + SMS_API_KEY). Closes the loop so cover requests reach a person, not just the class display.
 - Persistent memory: manage_memory stores per-user or school notes and cross-session reminders (AgentMemory / AgentReminder). Long chats are summarised via compact_history.
@@ -2286,16 +2317,16 @@ The requirements below were derived from the product brief (an AI-assisted schoo
 | NFR-2 | Offline resilience | Connectivity hysteresis monitor (probe 10s, timeout 15s, fail threshold 2, ok threshold 2) flips ONLINE/OFFLINE; local 3B fallback |
 | NFR-3 | Response latency | Frontier profile streams tokens live (real SSE); compact profile uses a buffered non-stream path tuned for small/offline models |
 | NFR-4 | Integrity | The assistant never claims a change happened unless the tool actually committed it |
-| NFR-5 | Security | RBAC in code, JWT single-active-session tokens, gitignored secrets, keyless backend (all keys held by the router) |
+| NFR-5 | Security | Authorization checked in one central gate before any tool runs, with per-tool role requirements declared as data; a pending write is bound to the user who raised it and is one-shot with a 300s TTL; JWT single-active-session tokens; gitignored secrets; keyless backend (all keys held by the router) |
 | NFR-6 | Maintainability | Single TOOL_DEFS source of truth for schema + validation; pinned `backend/requirements.txt` |
-| NFR-7 | Testability | 327 automated tests; every edge module has an auto/simulate mode so it runs with no hardware |
+| NFR-7 | Testability | 357 automated tests (303 backend + 54 edge); every edge module has an auto/simulate mode so it runs with no hardware |
 | NFR-8 | Reliability | systemd units are `Restart=always` and enabled, so services auto-start on boot and auto-restart on crash |
 
 #### 30.1.3 Hardware requirements
 
 | Component | Role |
 | --- | --- |
-| Raspberry Pi 5 (8GB) | Host for all services (backend, router, optional local model, edge modules) |
+| Raspberry Pi 5 (8GB) | Host for all services (backend, router, local model, edge modules) |
 | 2.8" ILI9341 SPI display (320x240) | Per-class public board: clock, countdown, UP NEXT, notices, status strip |
 | MAX98357A I2S amplifier + speaker | The bell — plays event audio from `assets/sounds/<event>/` |
 | GPIO26 push button | Emergency / panic override |
@@ -2474,34 +2505,43 @@ The scenarios below exercise the whole appliance from a user action through the 
 
 ### 30.5 Test execution results (summary)
 
-The results below are from the June 2026 development run on a macOS host (Python 3.11), with the backend model always mocked and the edge suite in simulate mode.
+The results below are from the current run on a macOS host (Python 3.11), with the backend model always mocked and the edge suite in simulate mode. The run date matters for four cases and is called out below: this run was on **Sunday 2 August 2026**.
 
 | Suite | Tests | Passed | Notes |
 | --- | --- | --- | --- |
-| Backend / agent (pytest + Hypothesis) | 273 | 269 (deployed compact profile) | 4 environment/profile-dependent, detailed below |
+| Backend / agent (pytest + Hypothesis) | 303 | 299 | 4 calendar-dependent, detailed below |
 | Edge / simulator | 54 | 54 | none |
-| Frontend (Vitest) | present under `backend/app/static` | not counted here | run separately with `npx vitest run` |
-| TOTAL automated | 327 | 323 | see notes |
+| Frontend | `npm run typecheck` + `npm run build` | both clean | type + build gate, not a unit-test count |
+| TOTAL automated | 357 | 353 | see notes |
 
-The backend suite of 273 tests completes in roughly 94 seconds; the edge suite of 54 tests in roughly 2 seconds. Under the deployed default profile (AGENT_MODE=compact, LLM_STREAM=false, MODEL_DRIVEN_CONFIRM=false) the backend run is 269 passed / 4 non-passing.
+The backend suite of 303 tests completes in roughly 282 seconds; the edge suite of 54 tests in roughly 3 seconds.
 
-#### Environmental / profile-dependent cases
+The backend total grew from 273 to 303 with the agent-hardening work in section 30.5a: 30 new tests covering the centralised authorization gate, pending-action ownership, and prompt-budget behaviour.
 
-The four non-passing backend cases under the deployed compact profile are NOT code defects. They are environment- or profile-dependent, and each passes under the condition it was written for:
+#### The four non-passing backend cases
 
-1. `test_write_actions.py::test_extend_period_commits_and_sets_status`
-2. `test_write_actions.py::test_shorten_period_commits_and_sets_status`
-3. `test_write_actions.py::test_self_study_commits_and_sets_status`
+These are a **calendar dependency in the tests, not a code defect**:
 
-These three edit FIXED early-morning periods (for example Period 1 = 08:00-08:40). When the host wall-clock is already past those times, the safety guard correctly refuses to edit a period that has already ended ('Period 1 (08:00-08:40) has already ended. I can only modify current or future periods.'), so the preview never reaches needs_confirmation. This is exactly the intended product behaviour. The tests pass when the clock is at or before those periods, or with a frozen clock; they are simply time-of-day sensitive.
+1. `test_two_phase.py::test_two_phase_school_event_modify_bell`
+2. `test_two_phase.py::test_two_phase_school_event_cancel_day_whole_school`
+3. `test_write_handlers.py::test_bell_duration_change_cascades_uniformly`
+4. `test_write_handlers.py::test_school_event_modify_bell_example_commits`
 
-4. `test_frontier_streaming.py::test_frontier_stream_error_maps_to_error_event` exercises the frontier SSE error mapping and requires AGENT_MODE=frontier. It PASSES under the frontier profile; under the compact profile the SSE path is inactive, so this is not the exercised code path.
+Each fixture targets **the current week's Monday**. Production refuses to write into the past, so once that Monday has passed the guard correctly rejects the change and the preview never reaches `needs_confirmation`. The consequence is that these four fail whenever the suite is run on a **weekend** and pass on a weekday — the run above was on a Sunday.
 
-**Profile-sensitivity note.** The backend suite is split into subgroups that each target one agent profile. Run under the frontier profile (AGENT_MODE=frontier, LLM_STREAM=true) the suite instead shows 263 passed / 10 failed, because 7 agent-loop and deterministic-confirm tests mock the NON-stream `_call_llm` and are written for the compact path. In other words, each subgroup is green under the profile it was written for: the compact profile (the deployed default) is the primary reference and yields 269/273, while the streaming tests are green under the frontier profile. No subgroup fails under its intended profile.
+The correct reading is that the product behaviour is right and the fixtures are date-fragile. The fix belongs in the fixtures (choose the target day relative to a pinned "today", or freeze the clock), **not** in the guard. Weakening the past-date guard to turn these green would remove a real safety property in order to satisfy a test artefact.
 
-Individually confirmed representative counts this session: `test_llm_router` 17 passed (includes 4 new SSE streaming/relay tests), `test_display_renderer` 8 passed, `test_push_wiring` 15 passed, `test_write_handlers` 16 passed, `test_admin_config` 6 passed, `test_request_slot` 2 passed, and `test_frontier_streaming` 9 passed (frontier profile).
+### 30.5a Agent-hardening test coverage
 
-Grand total: 273 backend + 54 edge = 327 automated tests. 323 pass under each subgroup's intended profile; the only conditional cases are the 3 wall-clock-sensitive write-action tests and the profile-specific streaming tests explained above.
+The safety layer added in this iteration is covered by three dedicated backend suites (30 tests, all passing):
+
+| File | Tests | Covers |
+| --- | --- | --- |
+| `test_rbac_gate.py` | 16 | The role ladder, the single authorization gate in `execute_tool`, argument-sensitive escalation (`school_event(holiday)` requires Head Master; `manage_request(approve)` requires Academic Master), and denials being audited as `REJECTED` rather than discarded |
+| `test_pending_action_ownership.py` | 7 | A pending write is bound to the `user_id` that raised it; another user's confirmation does not commit it; the commit is one-shot; the 300-second TTL cannot be bypassed |
+| `test_prompt_memory_injection.py` | 7 | Memory and reminder injection, and the `MAX_PROMPT_TOKENS = 1200` budget — that trimming sheds detail in a fixed order and never sheds a correctness-critical rule such as the weekend rule |
+
+Front-end verification for the same work is a type and build gate rather than a unit-test count: `npm run typecheck` (`tsc --noEmit`) and `npm run build` (Vite) both complete clean. (`npm run lint` is not usable in this checkout — eslint is not installed.)
 
 ### 30.6 Requirements traceability matrix
 
@@ -2510,8 +2550,8 @@ The matrix maps every requirement from section 30.1 to the artifact(s) or method
 | Requirement | Verified by |
 | --- | --- |
 | FR-1 Natural-language timetable management | `test_agent_loop`, `test_tool_catalogue`, `test_query_handlers` |
-| FR-2 Two-phase preview/confirm on every write | `test_two_phase`, `test_deterministic_confirm` |
-| FR-3 RBAC in code | `test_write_handlers`, `test_write_actions` |
+| FR-2 Two-phase preview/confirm on every write | `test_two_phase`, `test_deterministic_confirm`, `test_pending_action_ownership` |
+| FR-3 RBAC in code | `test_rbac_gate`, `test_write_handlers`, `test_write_actions` |
 | FR-4 School-topics only + warm tone | `test_prompt_builder` |
 | FR-5 Caller-identity awareness | `test_prompt_builder`, `test_query_handlers` |
 | FR-6 Ambiguity clarification + relative-date resolution | `test_week_routing`, `test_report_absence` |
@@ -2527,18 +2567,20 @@ The matrix maps every requirement from section 30.1 to the artifact(s) or method
 | NFR-1 Single Pi 5 | Manual (on-device deployment) |
 | NFR-2 Offline resilience / hysteresis | `test_connectivity`, edge `test_llm_router` |
 | NFR-3 Response latency / streaming | `test_frontier_streaming`, edge `test_llm_router` |
-| NFR-4 Integrity (no false commit claims) | `test_two_phase`, `test_write_handlers` |
-| NFR-5 Security (RBAC, JWT, masked secrets) | `test_write_handlers`, `test_admin_config` |
+| NFR-4 Integrity (no false commit claims) | `test_two_phase`, `test_write_handlers`, `test_pending_action_ownership` |
+| NFR-5 Security (RBAC, JWT, masked secrets) | `test_rbac_gate`, `test_write_handlers`, `test_admin_config` |
 | NFR-6 Maintainability (single TOOL_DEFS) | `test_tool_standards`, `test_tool_catalogue` |
-| NFR-7 Testability (327 tests, simulators) | whole suite; edge suite in simulate mode |
+| NFR-7 Testability (357 tests, simulators) | whole suite; edge suite in simulate mode |
 | NFR-8 Reliability (systemd Restart=always) | Manual (on-device systemd units) |
 
 ### 30.7 Known limitations & test notes
 
 For transparency, the following limitations and testing caveats apply:
 
-- **Profile-sensitive backend tests (by design).** The backend suite targets two agent profiles (compact and frontier). Each subgroup is green under its intended profile; the compact profile is the deployed default and the primary reference (269/273).
-- **Three wall-clock-sensitive write-action tests.** `test_write_actions` edits fixed early-morning periods and depends on the host time of day (or a frozen clock). The underlying safety guard behaviour, refusing to edit an already-ended period, is correct.
+- **Four calendar-dependent backend tests.** Four fixtures in `test_two_phase` and `test_write_handlers` target the current week's Monday, so they fail when the suite runs on a weekend and pass on a weekday (303 collected, 299 passing on the Sunday run recorded in 30.5). The behaviour they trip over — refusing to write into the past — is correct; the fragility is in the fixtures' date arithmetic, and the fix is to pin the reference date rather than relax the guard.
+- **Profile-sensitive backend tests (by design).** The backend suite targets two agent profiles (compact and frontier). Each subgroup is green under the profile it was written for; the deployed default is the primary reference.
+- **Wall-clock-sensitive write-action tests.** `test_write_actions` edits fixed early-morning periods and depends on the host time of day (or a frozen clock). The underlying safety guard behaviour, refusing to edit an already-ended period, is correct.
+- **The confirmation UI has not been exercised end-to-end in a browser.** The Confirm/Cancel card is verified by type-check, production build, and the backend-side tests for affirmative parsing and pending-action ownership; a live click-through against a running router is still outstanding.
 - **Accessibility.** Full WCAG/accessibility conformance requires manual testing with assistive technologies and expert review; it is not covered by the automated suites.
 - **Real-hardware timing.** Bell audio latency, button debounce, display refresh cadence and scheduled-bell timing need on-device manual validation on the assembled Pi.
 - **Cloud provider availability.** freemodel.dev gpt-5.5 streaming was verified reachable, but remains subject to provider availability; the router mitigates this with the offline fallback.

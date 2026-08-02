@@ -23,16 +23,21 @@ import {
   CalendarClock,
   Check,
   Ban,
+  Clock,
   Zap,
   SlidersHorizontal,
   GraduationCap,
+  Lock,
+  History,
+  MessageCirclePlus,
+  CircleAlert,
 } from "lucide-react";
 import { api, ApiError } from "@/lib/api";
 import type { AdminUser, BellSlot, LogEntry } from "@/lib/types";
 import { useAuth } from "@/providers/auth";
 import { useToast } from "@/providers/toast";
 import { PageContainer, PageHeader } from "@/components/layout/Page";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input, Select } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -55,6 +60,111 @@ const ROLES = ["SYSTEM_ADMIN", "HEAD_MASTER", "ACADEMIC_MASTER", "CLASS_TEACHER"
 
 function roleLabel(r: string) {
   return r.replace(/_/g, " ").toLowerCase();
+}
+
+/* ── Password-confirmed destructive action ────────────────────
+ * Irreversible operations (deactivating the base timetable, force-overwriting
+ * a generated week) re-verify the admin's password through
+ * /api/admin/confirm-action before the real request is sent. The dialog only
+ * calls `onConfirm` once the server has validated the password, so a stolen
+ * unlocked session cannot trigger these with a single click.
+ */
+function DangerConfirm({
+  open,
+  onOpenChange,
+  title,
+  description,
+  actionLabel,
+  actionName,
+  confirmText,
+  onConfirm,
+  pending,
+}: {
+  open: boolean;
+  onOpenChange: (o: boolean) => void;
+  title: string;
+  description: string;
+  actionLabel: string;
+  actionName: string;
+  /** When set, the admin must type this exact phrase as a second guard. */
+  confirmText?: string;
+  onConfirm: () => void;
+  pending?: boolean;
+}) {
+  const { push } = useToast();
+  const [password, setPassword] = useState("");
+  const [typed, setTyped] = useState("");
+
+  const reset = () => {
+    setPassword("");
+    setTyped("");
+  };
+
+  const verify = useMutation({
+    mutationFn: () => api.post("/api/admin/confirm-action", { password, action: actionName }),
+    onSuccess: () => {
+      reset();
+      onOpenChange(false);
+      onConfirm();
+    },
+    onError: (e) =>
+      push({ kind: "error", message: e instanceof ApiError ? e.detail : "Password verification failed." }),
+  });
+
+  const phraseOk = !confirmText || typed.trim() === confirmText;
+
+  return (
+    <Dialog
+      open={open}
+      onOpenChange={(o) => {
+        if (!o) reset();
+        onOpenChange(o);
+      }}
+    >
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle className="flex items-center gap-2">
+            <CircleAlert className="h-4 w-4 text-destructive" /> {title}
+          </DialogTitle>
+          <DialogDescription>{description}</DialogDescription>
+        </DialogHeader>
+        <div className="space-y-3">
+          {confirmText && (
+            <div className="space-y-1.5">
+              <Label>
+                Type <span className="font-mono font-semibold text-foreground">{confirmText}</span> to continue
+              </Label>
+              <Input value={typed} onChange={(e) => setTyped(e.target.value)} placeholder={confirmText} />
+            </div>
+          )}
+          <div className="space-y-1.5">
+            <Label>Confirm your password</Label>
+            <Input
+              type="password"
+              value={password}
+              autoComplete="current-password"
+              onChange={(e) => setPassword(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" && password && phraseOk && !verify.isPending) verify.mutate();
+              }}
+            />
+          </div>
+        </div>
+        <DialogFooter>
+          <DialogClose asChild>
+            <Button variant="outline">Cancel</Button>
+          </DialogClose>
+          <Button
+            variant="destructive"
+            onClick={() => verify.mutate()}
+            disabled={!password || !phraseOk || verify.isPending || pending}
+          >
+            {verify.isPending || pending ? <Spinner /> : <Lock className="h-4 w-4" />} {actionLabel}
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
 }
 
 /* ── Overview tab ─────────────────────────────────────────── */
@@ -506,6 +616,32 @@ function BellTab() {
 }
 
 /* ── Logs tab ─────────────────────────────────────────────── */
+
+/**
+ * The audit trail records four outcomes, not two. A denied command (REJECTED)
+ * and one still awaiting approval (PENDING_APPROVAL) are very different from a
+ * crash (ERROR), and PENDING_APPROVAL in particular is an action item — so each
+ * gets its own icon, colour and visible label.
+ */
+const LOG_RESULTS = {
+  SUCCESS: { icon: CheckCircle2, tone: "text-success", variant: "success", label: "success" },
+  REJECTED: { icon: Ban, tone: "text-warning", variant: "warning", label: "rejected" },
+  PENDING_APPROVAL: { icon: Clock, tone: "text-primary", variant: "default", label: "pending approval" },
+  ERROR: { icon: XCircle, tone: "text-destructive", variant: "destructive", label: "error" },
+} as const;
+
+const UNKNOWN_RESULT = {
+  icon: XCircle,
+  tone: "text-muted-foreground",
+  variant: "muted",
+  label: "unknown",
+} as const;
+
+function logResult(result: unknown) {
+  const key = String(result ?? "").toUpperCase();
+  return LOG_RESULTS[key as keyof typeof LOG_RESULTS] ?? UNKNOWN_RESULT;
+}
+
 function LogsTab() {
   const { data: logs = [], isLoading, refetch, isFetching } = useQuery({
     queryKey: ["admin-logs"],
@@ -525,25 +661,28 @@ function LogsTab() {
       ) : (
         <Card>
           <div className="divide-y">
-            {logs.map((l: any, i) => (
-              <div key={l.id ?? i} className="flex items-start gap-3 p-3 text-sm">
-                {l.result === "success" || l.result === "SUCCESS" ? (
-                  <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-success" />
-                ) : (
-                  <XCircle className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" />
-                )}
-                <div className="min-w-0 flex-1">
-                  <p className="truncate">
-                    <span className="font-medium">{l.user || "system"}</span>{" "}
-                    <span className="text-muted-foreground">{l.raw_text || l.tool || l.command || ""}</span>
-                  </p>
-                  {l.reason && <p className="text-xs text-muted-foreground">{l.reason}</p>}
+            {logs.map((l: any, i) => {
+              const r = logResult(l.result);
+              const Icon = r.icon;
+              return (
+                <div key={l.id ?? i} className="flex items-start gap-3 p-3 text-sm">
+                  <Icon className={cn("mt-0.5 h-4 w-4 shrink-0", r.tone)} />
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate">
+                      <span className="font-medium">{l.user || "system"}</span>{" "}
+                      <span className="text-muted-foreground">{l.raw_text || l.tool || l.command || ""}</span>
+                    </p>
+                    {l.reason && <p className="text-xs text-muted-foreground">{l.reason}</p>}
+                  </div>
+                  <Badge variant={r.variant} className="shrink-0">
+                    {r.label}
+                  </Badge>
+                  <span className="shrink-0 text-xs text-muted-foreground">
+                    {l.created_at ? formatTime(l.created_at) : ""}
+                  </span>
                 </div>
-                <span className="shrink-0 text-xs text-muted-foreground">
-                  {l.created_at ? formatTime(l.created_at) : ""}
-                </span>
-              </div>
-            ))}
+              );
+            })}
           </div>
         </Card>
       )}
@@ -618,6 +757,33 @@ function MessagingTab() {
     .map((s) => s.trim())
     .filter(Boolean);
 
+  // ── Linked Telegram accounts ────────────────────────────────
+  const { data: links = [] } = useQuery({
+    queryKey: ["admin-telegram-links"],
+    queryFn: () => api.get<any[]>("/api/admin/telegram-links"),
+  });
+  const [link, setLink] = useState({ username: "", chat_id: "" });
+  const invalidateLinks = () => qc.invalidateQueries({ queryKey: ["admin-telegram-links"] });
+
+  const addLink = useMutation({
+    mutationFn: () => api.post("/api/admin/telegram-links", link),
+    onSuccess: () => {
+      invalidateLinks();
+      setLink({ username: "", chat_id: "" });
+      push({ kind: "success", message: "Telegram account linked." });
+    },
+    onError: (e) => push({ kind: "error", message: e instanceof ApiError ? e.detail : "Link failed." }),
+  });
+
+  const removeLink = useMutation({
+    mutationFn: (uid: number) => api.del(`/api/admin/telegram-links/${uid}`),
+    onSuccess: () => {
+      invalidateLinks();
+      push({ kind: "success", message: "Telegram account unlinked." });
+    },
+    onError: (e) => push({ kind: "error", message: e instanceof ApiError ? e.detail : "Unlink failed." }),
+  });
+
   if (isLoading) return <LoadingScreen label="Loading messaging settings…" />;
 
   return (
@@ -685,6 +851,67 @@ function MessagingTab() {
           <div className="flex items-center justify-between">
             <Label>Proactive assistant</Label>
             <Switch checked={!!value("PROACTIVE_ENABLED", true)} onCheckedChange={(v) => set("PROACTIVE_ENABLED", v)} />
+          </div>
+          <div className="space-y-1.5">
+            <Label>Escalation lead (minutes)</Label>
+            <Input
+              type="number"
+              value={value("ESCALATION_LEAD_MINUTES", 30)}
+              onChange={(e) => set("ESCALATION_LEAD_MINUTES", Number(e.target.value))}
+            />
+            <p className="text-xs text-muted-foreground">
+              How long before a period an unresolved request escalates to admins.
+            </p>
+          </div>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Linked Telegram accounts</CardTitle>
+          <CardDescription>
+            Staff whose Telegram is bound to their SmartBell account. Unlink here, or manually bind
+            with <code className="text-xs">/link username password</code> to the bot.
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          {links.length === 0 ? (
+            <p className="text-sm text-muted-foreground">No staff have linked their Telegram yet.</p>
+          ) : (
+            <div className="divide-y">
+              {links.map((l) => (
+                <div key={l.id} className="flex items-center justify-between py-2 text-sm">
+                  <div>
+                    <p className="font-medium">{l.name}</p>
+                    <p className="text-xs text-muted-foreground">
+                      {l.role?.toLowerCase?.()} · chat {l.chat_id}
+                    </p>
+                  </div>
+                  <Button variant="ghost" size="sm" onClick={() => removeLink.mutate(l.id)}>
+                    <Trash2 className="h-3.5 w-3.5" /> Unlink
+                  </Button>
+                </div>
+              ))}
+            </div>
+          )}
+          <div className="grid gap-3 sm:grid-cols-[1fr_1fr_auto]">
+            <Input
+              placeholder="Username"
+              value={link.username}
+              onChange={(e) => setLink({ ...link, username: e.target.value })}
+            />
+            <Input
+              placeholder="Telegram chat id"
+              value={link.chat_id}
+              onChange={(e) => setLink({ ...link, chat_id: e.target.value })}
+            />
+            <Button
+              variant="outline"
+              onClick={() => addLink.mutate()}
+              disabled={!link.username.trim() || !link.chat_id.trim() || addLink.isPending}
+            >
+              {addLink.isPending ? <Spinner /> : <MessageCirclePlus className="h-4 w-4" />} Link
+            </Button>
           </div>
         </CardContent>
       </Card>
@@ -859,6 +1086,39 @@ function TimetableTab() {
     setEdit({ weekday, period, entry });
   };
 
+  // ── Base-timetable maintenance ──────────────────────────────
+  const { data: versions = [] } = useQuery({
+    queryKey: ["admin-timetable-versions"],
+    queryFn: () => api.get<any[]>("/api/admin/timetable/versions"),
+  });
+  const [regenOpen, setRegenOpen] = useState(false);
+  const [resetOpen, setResetOpen] = useState(false);
+
+  const afterStructuralChange = () => {
+    qc.invalidateQueries({ queryKey: ["admin-timetable"] });
+    qc.invalidateQueries({ queryKey: ["admin-timetable-versions"] });
+  };
+
+  const regenWeek = useMutation({
+    mutationFn: () => api.post("/api/admin/generate-week?force=true"),
+    onSuccess: () => {
+      afterStructuralChange();
+      push({ kind: "success", message: "Active and next week regenerated from the base timetable." });
+    },
+    onError: (e) => push({ kind: "error", message: e instanceof ApiError ? e.detail : "Regeneration failed." }),
+  });
+
+  const resetBase = useMutation({
+    mutationFn: () => api.post("/api/admin/timetable/reset-base"),
+    onSuccess: () => {
+      afterStructuralChange();
+      push({ kind: "warning", message: "Base timetable deactivated. Add entries to build a new base." });
+    },
+    onError: (e) => push({ kind: "error", message: e instanceof ApiError ? e.detail : "Reset failed." }),
+  });
+
+  const activeVersion = versions.find((v) => v.is_active);
+
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center gap-3">
@@ -874,6 +1134,21 @@ function TimetableTab() {
             </option>
           ))}
         </Select>
+
+        <div className="ml-auto flex flex-wrap items-center gap-2">
+          {activeVersion && (
+            <Badge variant="muted" title={activeVersion.notes || undefined}>
+              <History className="h-3 w-3" /> v{activeVersion.version}
+              {activeVersion.label ? ` · ${activeVersion.label}` : ""}
+            </Badge>
+          )}
+          <Button variant="outline" size="sm" onClick={() => setRegenOpen(true)}>
+            <RefreshCw className="h-4 w-4" /> Regenerate weeks
+          </Button>
+          <Button variant="outline" size="sm" onClick={() => setResetOpen(true)}>
+            <Ban className="h-4 w-4" /> Reset base
+          </Button>
+        </div>
       </div>
 
       {isLoading ? (
@@ -976,17 +1251,94 @@ function TimetableTab() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+
+      <DangerConfirm
+        open={regenOpen}
+        onOpenChange={setRegenOpen}
+        title="Regenerate this week and next"
+        description="Rebuilds the active and next week from the base timetable, overwriting the generated entries for those weeks. Approved overrides already applied to those days may be discarded."
+        actionLabel="Regenerate"
+        actionName="regenerate week timetable"
+        onConfirm={() => regenWeek.mutate()}
+        pending={regenWeek.isPending}
+      />
+
+      <DangerConfirm
+        open={resetOpen}
+        onOpenChange={setResetOpen}
+        title="Deactivate the base timetable"
+        description="Deactivates every active base entry for ALL classes, leaving the school with no timetable until a new base is entered. Generated weeks will rebuild empty."
+        actionLabel="Deactivate base"
+        actionName="reset base timetable"
+        confirmText="RESET BASE"
+        onConfirm={() => resetBase.mutate()}
+        pending={resetBase.isPending}
+      />
     </div>
   );
 }
 
 /* ── LLM / providers tab ──────────────────────────────────── */
+/** AGENT_MODE presets. Selecting one previews the runtime behaviour it implies
+ *  (see agent.py: history cap, turn-1 proactive scan, streaming default). */
+const AGENT_MODES: Record<string, { label: string; blurb: string; effects: string[] }> = {
+  compact: {
+    label: "Compact",
+    blurb: "Tuned for a small local model (Qwen 3B) or a rate-limited online provider.",
+    effects: [
+      "History trimmed to 4,000 chars per message",
+      "No proactive scan on the first turn",
+      "Non-streaming by default (simulated word-by-word)",
+    ],
+  },
+  frontier: {
+    label: "Frontier",
+    blurb: "Tuned for a GPT-5.x / 70B-class model that can hold a long agentic loop.",
+    effects: [
+      "History kept to 32,000 chars per message",
+      "Turn-1 proactive scan: volunteers conflicts and unassigned periods",
+      "Real SSE token streaming by default",
+    ],
+  },
+};
+
 function LlmTab() {
   const qc = useQueryClient();
   const { push } = useToast();
   const [sel, setSel] = useState<{ provider: string; model: string }>({ provider: "", model: "" });
   const [addOpen, setAddOpen] = useState(false);
   const [np, setNp] = useState({ id: "", label: "", base_url: "", api_key: "", model: "auto" });
+
+  // Agent/generation settings live in the same /system-settings document the
+  // System tab uses; the queryKey is shared so both tabs stay in sync.
+  const { data: sys } = useQuery({
+    queryKey: ["admin-system-settings"],
+    queryFn: () => api.get<any>("/api/admin/system-settings"),
+  });
+  const [cfg, setCfg] = useState<Record<string, any>>({});
+  const cfgVal = (group: string, key: string, def: any = "") =>
+    cfg[key] !== undefined ? cfg[key] : sys?.[group]?.[key] ?? def;
+  const setCfgKey = (key: string, v: any) => setCfg((p) => ({ ...p, [key]: v }));
+  const dirty = Object.keys(cfg).length;
+
+  const saveCfg = useMutation({
+    mutationFn: () => api.put("/api/admin/system-settings", cfg),
+    onSuccess: (r: any) => {
+      qc.invalidateQueries({ queryKey: ["admin-system-settings"] });
+      setCfg({});
+      push({ kind: "success", message: r?.message || "Applied to the running agent." });
+    },
+    onError: (e) => push({ kind: "error", message: e instanceof ApiError ? e.detail : "Save failed." }),
+  });
+
+  const verifyModel = useMutation({
+    mutationFn: () => api.post<any>("/api/admin/apply-model"),
+    onSuccess: (r: any) =>
+      r?.ok
+        ? push({ kind: "success", message: r.message || "Model confirmed." })
+        : push({ kind: "error", message: r?.message || "Router unreachable." }),
+    onError: () => push({ kind: "error", message: "Could not reach the LLM router." }),
+  });
 
   const { data: status } = useQuery({
     queryKey: ["admin-llm-status"],
@@ -1231,6 +1583,174 @@ function LlmTab() {
           </CardContent>
         </Card>
       )}
+
+      {/* ── Provider live health ─────────────────────────────────────── */}
+      <Card>
+        <CardHeader>
+          <CardTitle>Provider health</CardTitle>
+          <CardDescription>
+            Live reachability per configured provider. &ldquo;Verify&rdquo; asks the router which model
+            it will actually serve right now.
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-2">
+          {provHealth.length === 0 ? (
+            <p className="text-sm text-muted-foreground">
+              No provider health reported. Is the router running at {cfgVal("llm", "OLLAMA_BASE_URL", "http://localhost:4000")}?
+            </p>
+          ) : (
+            provHealth.map((ph) => (
+              <div key={ph.id || ph.base_url} className="flex items-center justify-between rounded-md border px-3 py-2">
+                <div className="min-w-0">
+                  <p className="truncate text-sm font-medium">{ph.label || ph.id}</p>
+                  <p className="truncate text-xs text-muted-foreground">{ph.base_url}</p>
+                </div>
+                <div className="flex items-center gap-2">
+                  {ph.in_cooldown && <Badge variant="warning">cooldown</Badge>}
+                  <Badge variant={ph.online ? "success" : "destructive"}>
+                    {ph.online ? "online" : "offline"}
+                  </Badge>
+                </div>
+              </div>
+            ))
+          )}
+          <div className="flex justify-end pt-1">
+            <Button variant="outline" size="sm" onClick={() => verifyModel.mutate()} disabled={verifyModel.isPending}>
+              {verifyModel.isPending ? <Spinner /> : <CheckCircle2 className="h-4 w-4" />} Verify active model
+            </Button>
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* ── Generation & agent behaviour ─────────────────────────────── */}
+      <Card>
+        <CardHeader>
+          <CardTitle>Generation &amp; agent behaviour</CardTitle>
+          <p className="text-sm text-muted-foreground">
+            These apply to the running agent immediately — no server restart needed.
+          </p>
+        </CardHeader>
+        <CardContent className="space-y-5">
+          {/* Mode / streaming / confirmation */}
+          <div className="grid gap-4 lg:grid-cols-2">
+            <div className="space-y-1.5">
+              <Label>Agent mode</Label>
+              <Select
+                value={cfgVal("agent", "AGENT_MODE", "compact")}
+                onChange={(e) => setCfgKey("AGENT_MODE", e.target.value)}
+              >
+                <option value="compact">Compact</option>
+                <option value="frontier">Frontier</option>
+              </Select>
+              <p className="text-xs text-muted-foreground">
+                {AGENT_MODES[cfgVal("agent", "AGENT_MODE", "compact")]?.blurb}
+              </p>
+            </div>
+            <div className="space-y-1.5">
+              <Label>Streaming</Label>
+              <Select
+                value={cfgVal("agent", "LLM_STREAM", "auto")}
+                onChange={(e) => setCfgKey("LLM_STREAM", e.target.value)}
+              >
+                <option value="auto">Auto (follow agent mode)</option>
+                <option value="true">Force streaming on</option>
+                <option value="false">Force streaming off</option>
+              </Select>
+              <p className="text-xs text-muted-foreground">
+                "Auto" streams in frontier mode and simulates word-by-word in compact mode.
+              </p>
+            </div>
+          </div>
+
+          {/* Effects preview of the selected mode */}
+          <div className="rounded-md border bg-muted/40 p-3">
+            <p className="text-xs font-medium text-muted-foreground">What this mode changes</p>
+            <ul className="mt-1.5 list-disc space-y-0.5 pl-5 text-xs text-muted-foreground">
+              {AGENT_MODES[cfgVal("agent", "AGENT_MODE", "compact")]?.effects.map((e) => (
+                <li key={e}>{e}</li>
+              ))}
+            </ul>
+          </div>
+
+          {/* Confirmation strategy */}
+          <div className="flex items-center justify-between rounded-md border px-3 py-2.5">
+            <div>
+              <Label>Model-driven confirmation</Label>
+              <p className="text-xs text-muted-foreground">
+                On: the model itself calls <code>confirm_action</code> when you agree (pure agent).
+                Off: the server commits on "yes" without asking the model.
+              </p>
+            </div>
+            <Switch
+              checked={!!cfgVal("agent", "MODEL_DRIVEN_CONFIRM", false)}
+              onCheckedChange={(v) => setCfgKey("MODEL_DRIVEN_CONFIRM", v)}
+            />
+          </div>
+
+          {/* Request budget */}
+          <div className="grid gap-4 lg:grid-cols-3">
+            <div className="space-y-1.5">
+              <Label>Router base URL</Label>
+              <Input
+                value={cfgVal("llm", "OLLAMA_BASE_URL", "http://localhost:4000")}
+                onChange={(e) => setCfgKey("OLLAMA_BASE_URL", e.target.value)}
+              />
+            </div>
+            <div className="space-y-1.5">
+              <Label>Max tool iterations</Label>
+              <Input
+                type="number"
+                value={cfgVal("llm", "LLM_MAX_TOOL_ITERATIONS", 14)}
+                onChange={(e) => setCfgKey("LLM_MAX_TOOL_ITERATIONS", Number(e.target.value))}
+              />
+              <p className="text-xs text-muted-foreground">Safety cap on the agentic loop.</p>
+            </div>
+            <div className="space-y-1.5">
+              <Label>Request timeout (s)</Label>
+              <Input
+                type="number"
+                value={cfgVal("llm", "LLM_REQUEST_TIMEOUT", 120)}
+                onChange={(e) => setCfgKey("LLM_REQUEST_TIMEOUT", Number(e.target.value))}
+              />
+            </div>
+          </div>
+
+          {/* Temperature */}
+          <div className="grid gap-4 lg:grid-cols-2">
+            <div className="space-y-1.5">
+              <Label>Temperature</Label>
+              <Input
+                type="number"
+                step="0.1"
+                min="0"
+                max="2"
+                value={cfgVal("llm", "LLM_TEMPERATURE", 0.3)}
+                onChange={(e) => setCfgKey("LLM_TEMPERATURE", Number(e.target.value))}
+              />
+              <p className="text-xs text-muted-foreground">
+                Lower = more deterministic; 0.3 is a good default for tool calling.
+              </p>
+            </div>
+            <div className="space-y-1.5">
+              <Label>Model (request override)</Label>
+              <Input
+                value={cfgVal("llm", "LLM_MODEL", "auto")}
+                onChange={(e) => setCfgKey("LLM_MODEL", e.target.value)}
+                placeholder="auto"
+              />
+              <p className="text-xs text-muted-foreground">
+                "auto" = let the router pick. Set a concrete model to force it.
+              </p>
+            </div>
+          </div>
+
+          <div className="flex justify-end border-t pt-4">
+            <Button onClick={() => saveCfg.mutate()} disabled={saveCfg.isPending || !dirty}>
+              {saveCfg.isPending ? <Spinner /> : <Save className="h-4 w-4" />} Save agent settings
+            </Button>
+          </div>
+        </CardContent>
+      </Card>
     </div>
   );
 }
@@ -1614,7 +2134,19 @@ function SystemTab() {
 
   if (isLoading) return <LoadingScreen label="Loading system settings…" />;
 
-  const Field = ({ label, k, group, type = "text" }: { label: string; k: string; group: string; type?: string }) => (
+  const Field = ({
+    label,
+    k,
+    group,
+    type = "text",
+    hint,
+  }: {
+    label: string;
+    k: string;
+    group: string;
+    type?: string;
+    hint?: string;
+  }) => (
     <div className="space-y-1.5">
       <Label>{label}</Label>
       <Input
@@ -1622,6 +2154,7 @@ function SystemTab() {
         value={val(group, k)}
         onChange={(e) => set(k, type === "number" ? Number(e.target.value) : e.target.value)}
       />
+      {hint && <p className="text-xs text-muted-foreground">{hint}</p>}
     </div>
   );
 
@@ -1647,18 +2180,7 @@ function SystemTab() {
       </Card>
 
       <Card>
-        <CardHeader><CardTitle>LLM</CardTitle></CardHeader>
-        <CardContent className="grid gap-3">
-          <Field label="Router base URL" k="OLLAMA_BASE_URL" group="llm" />
-          <div className="grid gap-3 sm:grid-cols-2">
-            <Field label="Model" k="LLM_MODEL" group="llm" />
-            <Field label="Temperature" k="LLM_TEMPERATURE" group="llm" type="number" />
-          </div>
-        </CardContent>
-      </Card>
-
-      <Card>
-        <CardHeader><CardTitle>Scheduler &amp; agent</CardTitle></CardHeader>
+        <CardHeader><CardTitle>Scheduler</CardTitle></CardHeader>
         <CardContent className="grid gap-3">
           <div className="flex items-center justify-between">
             <Label>Scheduler enabled</Label>
@@ -1667,14 +2189,51 @@ function SystemTab() {
               onCheckedChange={(v) => set("SCHEDULER_ENABLED", v)}
             />
           </div>
+          <Field label="Bell warning (seconds)" k="BELL_WARNING_SECONDS" group="scheduler" type="number" hint="Optional pre-ring warning (0 = off)" />
           <Field label="Timezone" k="TIMEZONE" group="scheduler" />
-          <div className="space-y-1.5">
-            <Label>Agent mode</Label>
-            <Select value={val("agent", "AGENT_MODE", "compact")} onChange={(e) => set("AGENT_MODE", e.target.value)}>
-              <option value="compact">Compact</option>
-              <option value="frontier">Frontier</option>
-            </Select>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader><CardTitle>Hardware (MQTT)</CardTitle></CardHeader>
+        <CardContent className="grid gap-3">
+          <div className="flex items-center justify-between">
+            <Label>MQTT enabled</Label>
+            <Switch
+              checked={!!val("mqtt", "MQTT_ENABLED", false)}
+              onCheckedChange={(v) => set("MQTT_ENABLED", v)}
+            />
           </div>
+          <Field label="Broker host" k="MQTT_HOST" group="mqtt" />
+          <div className="grid gap-3 sm:grid-cols-2">
+            <Field label="Port" k="MQTT_PORT" group="mqtt" type="number" />
+            <Field label="Topic prefix" k="MQTT_TOPIC_PREFIX" group="mqtt" />
+          </div>
+          <Field label="Username" k="MQTT_USERNAME" group="mqtt" />
+          <div className="space-y-1.5">
+            <Label>Password</Label>
+            <Input
+              type="password"
+              value={form.MQTT_PASSWORD ?? ""}
+              onChange={(e) => set("MQTT_PASSWORD", e.target.value)}
+              placeholder={data?.mqtt?.has_MQTT_PASSWORD ? "•••••• (leave blank to keep)" : "MQTT password"}
+            />
+          </div>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader><CardTitle>Model &amp; agent</CardTitle></CardHeader>
+        <CardContent className="space-y-2">
+          <p className="text-sm text-muted-foreground">
+            Provider, model, agent mode, streaming, confirmation strategy and the request
+            budget all live in the <span className="font-medium text-foreground">LLM</span> tab,
+            where they are shown with live provider health.
+          </p>
+          <p className="text-xs text-muted-foreground">
+            Currently: <span className="font-medium text-foreground">{String(val("agent", "AGENT_MODE", "compact"))}</span> mode
+            {" · "}model <span className="font-medium text-foreground">{String(val("llm", "LLM_MODEL", "auto"))}</span>
+          </p>
         </CardContent>
       </Card>
 

@@ -18,6 +18,7 @@ Sections:
 """
 from __future__ import annotations
 
+import logging
 from datetime import date, datetime
 
 import psutil
@@ -47,6 +48,8 @@ from app.models.db_models import (
     UserSettings,
 )
 from app.models.enums import DeviceStatus, DeviceType, OverrideStatus, Role
+
+log = logging.getLogger("smartbell.admin")
 
 router = APIRouter(prefix="/api/admin", tags=["admin"])
 admin_dep = Depends(require_roles(*ADMIN_ROLES))
@@ -839,6 +842,7 @@ def get_system_settings(user: User = admin_dep):
 def update_system_settings(
     body: SystemSettingsUpdate,
     user: User = admin_dep,
+    db: Session = Depends(get_db),
 ):
     """
     Update system settings by writing to the .env file.
@@ -863,6 +867,13 @@ def update_system_settings(
     if not updates:
         raise HTTPException(400, "No settings provided to update.")
 
+    # A masked or blank password means "leave the stored secret alone" — never
+    # write the placeholder back to .env as if it were the real credential.
+    if "MQTT_PASSWORD" in updates:
+        pw = updates["MQTT_PASSWORD"]
+        if pw is None or str(pw).strip() == "" or str(pw).startswith("****"):
+            del updates["MQTT_PASSWORD"]
+
     for key, value in updates.items():
         if isinstance(value, bool):
             existing[key] = "true" if value else "false"
@@ -885,6 +896,18 @@ def update_system_settings(
                 setattr(settings, key, value)
             except Exception:
                 pass
+
+    # Some keys (AGENT_MODE, LLM_STREAM, MODEL_DRIVEN_CONFIRM) are ALSO stored in
+    # the app_settings table, which apply_overrides() replays onto settings at
+    # every boot. Writing only .env would let a stale DB row silently revert the
+    # admin's choice on the next restart, so mirror those keys into the table.
+    from app.services import app_settings as _appset
+    mirrored = {k: v for k, v in updates.items() if k in _appset.ALLOWED}
+    if mirrored:
+        try:
+            _appset.set_many(db, mirrored, user_id=user.id)
+        except Exception:
+            log.exception("failed to mirror system settings into app_settings")
 
     return {
         "ok": True,

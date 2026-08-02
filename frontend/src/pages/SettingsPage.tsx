@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation } from "@tanstack/react-query";
 import {
   Settings as SettingsIcon,
   User as UserIcon,
@@ -12,21 +12,28 @@ import {
   Moon,
   CircleDot,
   MonitorSmartphone,
+  Eye,
+  EyeOff,
+  ShieldCheck,
+  Clock,
+  LogIn,
+  UserCircle,
 } from "lucide-react";
 import { api, ApiError } from "@/lib/api";
-import type { UserSettings, ThemePref } from "@/lib/types";
+import type { ThemePref } from "@/lib/types";
 import { useAuth } from "@/providers/auth";
 import { useTheme } from "@/providers/theme";
+import { useSettings } from "@/providers/settings";
 import { useToast } from "@/providers/toast";
 import { PageContainer, PageHeader } from "@/components/layout/Page";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Input, Select } from "@/components/ui/input";
+import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { LoadingScreen } from "@/components/ui/misc";
-import { cn } from "@/lib/utils";
+import { cn, formatTime } from "@/lib/utils";
 
 const THEMES: { value: ThemePref; label: string; icon: typeof Sun }[] = [
   { value: "light", label: "Light", icon: Sun },
@@ -55,35 +62,101 @@ function Row({
   );
 }
 
+/** 0-4 strength score for a password, based on length + character classes. */
+function passwordScore(pw: string): number {
+  if (!pw) return 0;
+  let score = 0;
+  if (pw.length >= 8) score += 1;
+  if (pw.length >= 12) score += 1;
+  if (/[a-z]/.test(pw) && /[A-Z]/.test(pw)) score += 1;
+  if (/\d/.test(pw) && /[^A-Za-z0-9]/.test(pw)) score += 1;
+  return score;
+}
+
+const STRENGTH: { label: string; color: string }[] = [
+  { label: "Too short", color: "bg-destructive" },
+  { label: "Weak", color: "bg-warning" },
+  { label: "Fair", color: "bg-warning" },
+  { label: "Good", color: "bg-success" },
+  { label: "Strong", color: "bg-success" },
+];
+
+function StrengthMeter({ value }: { value: string }) {
+  const score = passwordScore(value);
+  const s = STRENGTH[score];
+  return (
+    <div className="space-y-1.5">
+      <div className="flex gap-1">
+        {STRENGTH.map((_, i) => (
+          <div
+            key={i}
+            className={cn("h-1.5 flex-1 rounded-full", i < score ? s.color : "bg-muted")}
+          />
+        ))}
+      </div>
+      <p className={cn("text-xs", score > 1 ? "text-muted-foreground" : "text-muted-foreground")}>
+        {value ? `${s.label} — use at least 6 characters` : "Use a strong, unique password"}
+      </p>
+    </div>
+  );
+}
+
+/** Read-only account/session facts surfaced from the authenticated user. */
+function AccountCard() {
+  const { user } = useAuth();
+  if (!user) return null;
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle className="flex items-center gap-2">
+          <ShieldCheck className="h-4 w-4" /> Account &amp; session
+        </CardTitle>
+        <CardDescription>Who you are signed in as, and how your session behaves.</CardDescription>
+      </CardHeader>
+      <CardContent className="space-y-3">
+        <div className="flex items-center gap-3">
+          <UserCircle className="h-8 w-8 text-muted-foreground" />
+          <div>
+            <p className="text-sm font-medium">{user.display_name || user.username}</p>
+            <p className="text-xs text-muted-foreground">{user.email}</p>
+          </div>
+        </div>
+        <div className="divide-y text-sm">
+          <div className="flex justify-between py-2">
+            <span className="text-muted-foreground">Username</span>
+            <span className="font-medium">{user.username}</span>
+          </div>
+          <div className="flex justify-between py-2">
+            <span className="text-muted-foreground">Role</span>
+            <span className="font-medium capitalize">{user.role}</span>
+          </div>
+          <div className="flex justify-between py-2">
+            <span className="text-muted-foreground flex items-center gap-1.5">
+              <Clock className="h-3.5 w-3.5" /> Inactivity timeout
+            </span>
+            <span className="font-medium">
+              {user.session_minutes ? `${user.session_minutes} min` : "—"}
+            </span>
+          </div>
+          <div className="flex justify-between py-2">
+            <span className="text-muted-foreground flex items-center gap-1.5">
+              <LogIn className="h-3.5 w-3.5" /> Signed in
+            </span>
+            <span className="font-medium">
+              {user.last_login ? formatTime(user.last_login) : "—"}
+            </span>
+          </div>
+        </div>
+      </CardContent>
+    </Card>
+  );
+}
+
 export default function SettingsPage() {
   const { user, refresh } = useAuth();
   const { pref, setPref } = useTheme();
+  const { settings, save, loaded } = useSettings();
   const { push } = useToast();
-  const qc = useQueryClient();
-
-  const { data: settings, isLoading } = useQuery({
-    queryKey: ["settings"],
-    queryFn: () => api.get<UserSettings>("/api/auth/settings"),
-  });
-
-  const [local, setLocal] = useState<UserSettings | null>(null);
-  useEffect(() => {
-    if (settings) setLocal(settings);
-  }, [settings]);
-
-  const saveSettings = useMutation({
-    mutationFn: (patch: Partial<UserSettings>) => api.put("/api/auth/settings", patch),
-    onSuccess: () => {
-      qc.invalidateQueries({ queryKey: ["settings"] });
-      push({ kind: "success", message: "Settings saved." });
-    },
-    onError: (e) => push({ kind: "error", message: e instanceof ApiError ? e.detail : "Save failed." }),
-  });
-
-  const set = (patch: Partial<UserSettings>) => {
-    setLocal((prev) => (prev ? { ...prev, ...patch } : prev));
-    saveSettings.mutate(patch);
-  };
 
   // Profile form
   const [profile, setProfile] = useState({ full_name: "", title: "", email: "", phone: "" });
@@ -108,6 +181,7 @@ export default function SettingsPage() {
 
   // Password form
   const [pw, setPw] = useState({ current_password: "", new_password: "", confirm: "" });
+  const [showPw, setShowPw] = useState(false);
   const changePw = useMutation({
     mutationFn: () =>
       api.post("/api/auth/change-password", {
@@ -121,7 +195,10 @@ export default function SettingsPage() {
     onError: (e) => push({ kind: "error", message: e instanceof ApiError ? e.detail : "Change failed." }),
   });
 
-  if (isLoading || !local) return <LoadingScreen label="Loading settings…" />;
+  if (!loaded) return <LoadingScreen label="Loading settings…" />;
+
+  const pwOk = pw.new_password.length >= 6;
+  const pwMatch = pw.confirm === pw.new_password;
 
   return (
     <PageContainer>
@@ -131,7 +208,7 @@ export default function SettingsPage() {
         <TabsList className="mb-2 flex-wrap">
           <TabsTrigger value="profile"><UserIcon className="h-4 w-4" /> Profile</TabsTrigger>
           <TabsTrigger value="appearance"><Palette className="h-4 w-4" /> Appearance</TabsTrigger>
-          <TabsTrigger value="chat"><MessageSquare className="h-4 w-4" /> Chat &amp; Voice</TabsTrigger>
+          <TabsTrigger value="chat"><MessageSquare className="h-4 w-4" /> Chat</TabsTrigger>
           <TabsTrigger value="notifications"><BellRing className="h-4 w-4" /> Notifications</TabsTrigger>
           <TabsTrigger value="security"><KeyRound className="h-4 w-4" /> Security</TabsTrigger>
         </TabsList>
@@ -205,7 +282,7 @@ export default function SettingsPage() {
                         key={t.value}
                         onClick={() => {
                           setPref(t.value);
-                          set({ theme: t.value });
+                          save({ theme: t.value });
                         }}
                         className={cn(
                           "flex flex-col items-center gap-2 rounded-xl border p-4 text-sm transition-all",
@@ -227,12 +304,12 @@ export default function SettingsPage() {
                     <input
                       type="range"
                       min={12}
-                      max={20}
-                      value={local.font_size}
-                      onChange={(e) => set({ font_size: Number(e.target.value) })}
+                      max={24}
+                      value={settings.font_size}
+                      onChange={(e) => save({ font_size: Number(e.target.value) })}
                       className="w-40 accent-[hsl(var(--primary))]"
                     />
-                    <span className="w-8 text-sm text-muted-foreground">{local.font_size}px</span>
+                    <span className="w-8 text-sm text-muted-foreground">{settings.font_size}px</span>
                   </div>
                 </Row>
               </div>
@@ -240,39 +317,31 @@ export default function SettingsPage() {
           </Card>
         </TabsContent>
 
-        {/* Chat & Voice */}
+        {/* Chat */}
         <TabsContent value="chat">
           <Card>
             <CardHeader>
-              <CardTitle>Chat &amp; Voice</CardTitle>
+              <CardTitle>Chat</CardTitle>
               <CardDescription>How the assistant responds and behaves.</CardDescription>
             </CardHeader>
             <CardContent className="divide-y">
               <Row label="Stream responses" hint="Show the reply as it is generated.">
-                <Switch checked={local.stream_responses} onCheckedChange={(v) => set({ stream_responses: v })} />
+                <Switch
+                  checked={settings.stream_responses}
+                  onCheckedChange={(v) => save({ stream_responses: v })}
+                />
               </Row>
               <Row label="Show tool calls" hint="Reveal the actions the agent takes.">
-                <Switch checked={local.show_tool_calls} onCheckedChange={(v) => set({ show_tool_calls: v })} />
+                <Switch
+                  checked={settings.show_tool_calls}
+                  onCheckedChange={(v) => save({ show_tool_calls: v })}
+                />
               </Row>
               <Row label="Send on Enter" hint="Enter sends; Shift+Enter adds a new line.">
-                <Switch checked={local.send_on_enter} onCheckedChange={(v) => set({ send_on_enter: v })} />
-              </Row>
-              <Row label="Voice input" hint="Enable microphone dictation in chat.">
-                <Switch checked={local.voice_enabled} onCheckedChange={(v) => set({ voice_enabled: v })} />
-              </Row>
-              <Row label="Speak replies" hint="Read the assistant's replies aloud.">
-                <Switch checked={local.speak_replies} onCheckedChange={(v) => set({ speak_replies: v })} />
-              </Row>
-              <Row label="Speech language">
-                <Select
-                  className="w-40"
-                  value={local.speech_lang}
-                  onChange={(e) => set({ speech_lang: e.target.value })}
-                >
-                  <option value="en-US">English (US)</option>
-                  <option value="en-GB">English (UK)</option>
-                  <option value="sw-TZ">Kiswahili (TZ)</option>
-                </Select>
+                <Switch
+                  checked={settings.send_on_enter}
+                  onCheckedChange={(v) => save({ send_on_enter: v })}
+                />
               </Row>
             </CardContent>
           </Card>
@@ -287,18 +356,27 @@ export default function SettingsPage() {
             </CardHeader>
             <CardContent className="divide-y">
               <Row label="In-app notifications" hint="Master switch for pop-up alerts.">
-                <Switch checked={local.notifications} onCheckedChange={(v) => set({ notifications: v })} />
+                <Switch
+                  checked={settings.notifications}
+                  onCheckedChange={(v) => save({ notifications: v })}
+                />
               </Row>
               <Row label="Sound alerts" hint="Play a sound with notifications.">
-                <Switch checked={local.sound_alerts} onCheckedChange={(v) => set({ sound_alerts: v })} />
+                <Switch
+                  checked={settings.sound_alerts}
+                  onCheckedChange={(v) => save({ sound_alerts: v })}
+                />
               </Row>
               <Row label="Period reminders" hint="Reminders before your periods.">
-                <Switch checked={local.period_reminders} onCheckedChange={(v) => set({ period_reminders: v })} />
+                <Switch
+                  checked={settings.period_reminders}
+                  onCheckedChange={(v) => save({ period_reminders: v })}
+                />
               </Row>
               <Row label="Announcement alerts" hint="School-wide announcements.">
                 <Switch
-                  checked={local.announcement_alerts}
-                  onCheckedChange={(v) => set({ announcement_alerts: v })}
+                  checked={settings.announcement_alerts}
+                  onCheckedChange={(v) => save({ announcement_alerts: v })}
                 />
               </Row>
             </CardContent>
@@ -306,7 +384,8 @@ export default function SettingsPage() {
         </TabsContent>
 
         {/* Security */}
-        <TabsContent value="security">
+        <TabsContent value="security" className="space-y-4">
+          <AccountCard />
           <Card>
             <CardHeader>
               <CardTitle>Change password</CardTitle>
@@ -317,38 +396,54 @@ export default function SettingsPage() {
                 <div className="space-y-2">
                   <Label>Current password</Label>
                   <Input
-                    type="password"
+                    type={showPw ? "text" : "password"}
                     value={pw.current_password}
                     onChange={(e) => setPw({ ...pw, current_password: e.target.value })}
                   />
                 </div>
                 <div className="space-y-2">
                   <Label>New password</Label>
-                  <Input
-                    type="password"
-                    value={pw.new_password}
-                    onChange={(e) => setPw({ ...pw, new_password: e.target.value })}
-                  />
+                  <div className="relative">
+                    <Input
+                      type={showPw ? "text" : "password"}
+                      value={pw.new_password}
+                      onChange={(e) => setPw({ ...pw, new_password: e.target.value })}
+                      className="pr-10"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowPw((v) => !v)}
+                      className="absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground transition-colors hover:text-foreground"
+                      aria-label={showPw ? "Hide password" : "Show password"}
+                    >
+                      {showPw ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                    </button>
+                  </div>
+                  <StrengthMeter value={pw.new_password} />
                 </div>
                 <div className="space-y-2">
                   <Label>Confirm new password</Label>
                   <Input
-                    type="password"
+                    type={showPw ? "text" : "password"}
                     value={pw.confirm}
                     onChange={(e) => setPw({ ...pw, confirm: e.target.value })}
+                    className={cn(pw.confirm && !pwMatch && "border-destructive")}
                   />
+                  {pw.confirm && !pwMatch && (
+                    <p className="text-xs text-destructive">Passwords do not match.</p>
+                  )}
                 </div>
               </div>
               <div className="flex justify-end">
                 <Button
                   onClick={() => {
-                    if (pw.new_password.length < 6)
+                    if (!pwOk)
                       return push({ kind: "warning", message: "New password must be at least 6 characters." });
-                    if (pw.new_password !== pw.confirm)
+                    if (!pwMatch)
                       return push({ kind: "warning", message: "Passwords do not match." });
                     changePw.mutate();
                   }}
-                  disabled={changePw.isPending}
+                  disabled={changePw.isPending || !pwOk || !pwMatch || !pw.current_password}
                 >
                   <KeyRound className="h-4 w-4" /> Update password
                 </Button>

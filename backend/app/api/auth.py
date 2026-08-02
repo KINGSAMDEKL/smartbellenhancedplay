@@ -57,6 +57,8 @@ class UserOut(BaseModel):
     phone: str | None = None
     avatar_url: str | None = None
     theme: str = "dark"
+    last_login: str | None = None
+    session_minutes: int = 0
 
     @classmethod
     def from_user(cls, u: User) -> "UserOut":
@@ -71,6 +73,8 @@ class UserOut(BaseModel):
             phone=u.phone,
             avatar_url=u.avatar_url,
             theme=(u.settings.theme if u.settings else "dark"),
+            last_login=u.last_login.isoformat() if u.last_login else None,
+            session_minutes=settings.SESSION_MINUTES,
         )
 
 
@@ -166,15 +170,11 @@ def change_password(
 class UpdateSettingsRequest(BaseModel):
     theme: str | None = None
     font_size: int | None = None
-    sidebar_open: bool | None = None
     notifications: bool | None = None
-    # Chat & Voice
-    voice_enabled: bool | None = None
-    speech_lang: str | None = None
+    # Chat
     stream_responses: bool | None = None
     show_tool_calls: bool | None = None
     send_on_enter: bool | None = None
-    speak_replies: bool | None = None
     # Notifications
     sound_alerts: bool | None = None
     period_reminders: bool | None = None
@@ -200,14 +200,10 @@ def get_settings(user: User = Depends(get_current_user), db: Session = Depends(g
     return {
         "theme": s.theme,
         "font_size": s.font_size,
-        "sidebar_open": s.sidebar_open,
         "notifications": s.notifications,
-        "voice_enabled": s.voice_enabled,
-        "speech_lang": s.speech_lang,
         "stream_responses": s.stream_responses,
         "show_tool_calls": s.show_tool_calls,
         "send_on_enter": s.send_on_enter,
-        "speak_replies": s.speak_replies,
         "sound_alerts": s.sound_alerts,
         "period_reminders": s.period_reminders,
         "announcement_alerts": s.announcement_alerts,
@@ -234,24 +230,14 @@ def update_settings(
         if body.font_size < 12 or body.font_size > 24:
             raise HTTPException(400, "Font size must be between 12 and 24.")
         s.font_size = body.font_size
-    if body.sidebar_open is not None:
-        s.sidebar_open = body.sidebar_open
     if body.notifications is not None:
         s.notifications = body.notifications
-    if body.voice_enabled is not None:
-        s.voice_enabled = body.voice_enabled
-    if body.speech_lang is not None:
-        if body.speech_lang not in ("en-US", "en-GB", "sw-TZ"):
-            raise HTTPException(400, "Unsupported speech language.")
-        s.speech_lang = body.speech_lang
     if body.stream_responses is not None:
         s.stream_responses = body.stream_responses
     if body.show_tool_calls is not None:
         s.show_tool_calls = body.show_tool_calls
     if body.send_on_enter is not None:
         s.send_on_enter = body.send_on_enter
-    if body.speak_replies is not None:
-        s.speak_replies = body.speak_replies
     if body.sound_alerts is not None:
         s.sound_alerts = body.sound_alerts
     if body.period_reminders is not None:
