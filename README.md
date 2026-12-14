@@ -17,9 +17,17 @@ single **Raspberry Pi 5**, online *or* offline.
 [![Tests](https://img.shields.io/badge/backend%20tests-273%20passing-brightgreen)](backend/tests)
 [![License](https://img.shields.io/badge/license-MIT-blue.svg)](#-license)
 
-[Quick Start](#-quick-start) · [Features](#-features) · [Architecture](#-architecture) · [Deployment](#-deployment) · [Documentation](#-documentation)
+[Quick Start](#-quick-start) · [Screenshots](#-screenshots) · [Features](#-features) · [Architecture](#-architecture) · [Deployment](#-deployment) · [Documentation](#-documentation)
 
 </div>
+
+---
+
+<p align="center">
+  <img src="docs/reports/figs/ui_chat_convo.png" alt="SmartBell AI assistant running a live school-day conversation" width="100%">
+  <br>
+  <sub><b>Talk to your school.</b> Ask the assistant for timetable changes, staff status, or bell control — it acts, audits, and confirms.</sub>
+</p>
 
 ---
 
@@ -38,6 +46,51 @@ working when the internet drops by falling back to a local model.
 
 > 📘 The full engineering plan (hardware BOM, wiring, model strategy, test plan)
 > lives in **[docs/ENGINEERING_PLAN.md](docs/ENGINEERING_PLAN.md)**.
+
+## 📸 Screenshots
+
+<table>
+  <tr>
+    <td width="50%" align="center">
+      <img src="docs/reports/figs/ui_login.png" alt="SmartBell login screen"><br>
+      <sub><b>Secure sign-in</b> — staff and admin log in to a protected system</sub>
+    </td>
+    <td width="50%" align="center">
+      <img src="docs/reports/figs/ui_chat_welcome.png" alt="SmartBell AI assistant welcome screen"><br>
+      <sub><b>AI assistant</b> — a greeting that already knows the school day</sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" align="center">
+      <img src="docs/reports/figs/ui_chat_convo.png" alt="Conversational timetable control"><br>
+      <sub><b>Conversational control</b> — 40+ tools, two-phase confirmation, full audit trail</sub>
+    </td>
+    <td width="50%" align="center">
+      <img src="docs/reports/figs/ui_admin_overview.png" alt="Admin overview dashboard"><br>
+      <sub><b>Admin dashboard</b> — system health, users, bells, devices, logs</sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" align="center">
+      <img src="docs/reports/figs/ui_admin_timetable.png" alt="Timetable editor"><br>
+      <sub><b>Timetable editor</b> — periods, assignments and cascading bell times</sub>
+    </td>
+    <td width="50%" align="center">
+      <img src="docs/reports/figs/ui_admin_bells.png" alt="Bell schedule manager"><br>
+      <sub><b>Bell schedule</b> — period, break, lunch, assembly and emergency patterns</sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" align="center">
+      <img src="docs/reports/figs/ui_class_display.png" alt="Live class display"><br>
+      <sub><b>Live class display</b> — kiosk screens pushed over WebSockets</sub>
+    </td>
+    <td width="50%" align="center">
+      <img src="docs/reports/figs/ui_settings.png" alt="User settings"><br>
+      <sub><b>Personal settings</b> — profile, theme, chat &amp; voice, notifications</sub>
+    </td>
+  </tr>
+</table>
 
 ## ✨ Features
 
@@ -84,6 +137,25 @@ working when the internet drops by falling back to a local model.
 ```
 
 **Repositories of components** live in one monorepo — see [Project structure](#-project-structure).
+
+## 🔧 Hardware Prototype
+
+<table>
+  <tr>
+    <td width="33%" align="center">
+      <img src="docs/reports/figs/hw_prototype_full.jpeg" alt="SmartBell assembled prototype"><br>
+      <sub><b>Assembled appliance</b> — Pi 5, display, amplifier and panic button</sub>
+    </td>
+    <td width="33%" align="center">
+      <img src="docs/reports/figs/hw_display_front.jpeg" alt="Class display front"><br>
+      <sub><b>Class display</b> — SPI panel showing the live period</sub>
+    </td>
+    <td width="33%" align="center">
+      <img src="docs/reports/figs/hw_amplifier.jpeg" alt="I2S amplifier and speaker"><br>
+      <sub><b>Bell audio</b> — I2S amplifier driving the school speaker</sub>
+    </td>
+  </tr>
+</table>
 
 ## 🧰 Tech Stack
 
@@ -229,6 +301,12 @@ python -m pytest -q          # 273 backend tests (deterministic, no live LLM)
 
 Edge-module (Raspberry Pi) tests live in the top-level `tests/` directory and
 run in simulation mode without hardware.
+
+<p align="center">
+  <img src="docs/reports/figs/func_tests.png" alt="Functional acceptance test results" width="90%">
+  <br>
+  <sub><b>144 functional acceptance tests</b> across 9 subsystems — all passing.</sub>
+</p>
 
 ## 📚 Documentation
 
